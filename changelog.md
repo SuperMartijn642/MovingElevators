@@ -1,3 +1,6 @@
+### Moving Elevators 1.4.13
+- Fixed errors in the log caused by leftover texture files
+
 ### Moving Elevators 1.4.12a
 - Fixed crash on dedicated server
 
