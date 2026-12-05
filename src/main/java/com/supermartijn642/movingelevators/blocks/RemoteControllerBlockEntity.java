@@ -107,7 +107,7 @@ public class RemoteControllerBlockEntity extends ElevatorInputBlockEntity {
     }
 
     public ControllerBlockEntity getController(){
-        if(this.world == null || this.controllerPos == null)
+        if(this.world == null || this.controllerPos == null || !this.world.isBlockLoaded(this.controllerPos))
             return null;
         TileEntity entity = this.world.getTileEntity(this.controllerPos);
         return entity instanceof ControllerBlockEntity ? (ControllerBlockEntity)entity : null;
