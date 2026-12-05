@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -116,5 +117,13 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     @Override
     public int getFloorLevel(){
         return this.worldPosition.getY();
+    }
+
+    public boolean canPlayerEdit(Player player){
+        return player.level() == this.level
+            && player.canInteractWithBlock(this.worldPosition, 1.0)
+            && player.mayBuild()
+            && this.level.mayInteract(player, this.worldPosition)
+            && this.hasGroup();
     }
 }
