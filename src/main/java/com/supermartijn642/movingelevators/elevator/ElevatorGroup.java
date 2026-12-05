@@ -695,6 +695,9 @@ public class ElevatorGroup {
             ListNBT floorDataTag = (ListNBT)compound.get("floorData");
             for(INBT data : floorDataTag)
                 this.floorData.add(FloorData.read((CompoundNBT)data));
+        }else{
+            for(int i = 0; i < this.floors.size(); i++)
+                this.floorData.add(new FloorData(null, DyeColor.GRAY));
         }
     }
 
