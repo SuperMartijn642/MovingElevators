@@ -210,10 +210,16 @@ public class ElevatorCage {
             for(int y = 0; y < this.ySize; y++){
                 for(int z = 0; z < this.zSize; z++){
                     IBlockState state = this.blockStates[x][y][z];
-                    if(state == null)
-                        continue;
                     BlockPos pos = startPos.add(x, y, z);
                     IBlockState currentState = level.getBlockState(pos);
+                    if(state == null){
+                        // Clear replaceable blocks, such as water and grass, from the cage's empty space
+                        if(!canBlockBeIgnored(level, pos) && currentState.getBlock().isReplaceable(level, pos) && !currentState.getBlock().hasTileEntity(currentState)){
+                            level.destroyBlock(pos, true);
+                            level.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+                        }
+                        continue;
+                    }
                     if(canBlockBeIgnored(level, pos) || currentState.getBlockHardness(level, pos) >= 0){
                         oldStates[x][y][z] = currentState;
                         if(!level.isAirBlock(pos))
