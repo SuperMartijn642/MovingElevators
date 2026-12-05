@@ -40,6 +40,8 @@ public class PacketElevatorSpeed extends BlockEntityBasePacket<ControllerBlockEn
 
     @Override
     protected void handle(ControllerBlockEntity blockEntity, PacketContext context){
+        if(!blockEntity.canPlayerEdit(context.getSendingPlayer()))
+            return;
         blockEntity.getGroup().setTargetSpeed(this.speed);
     }
 }
