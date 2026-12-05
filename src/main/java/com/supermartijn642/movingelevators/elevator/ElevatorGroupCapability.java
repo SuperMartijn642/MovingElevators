@@ -201,7 +201,7 @@ public class ElevatorGroupCapability {
             CompoundNBT groupTag = new CompoundNBT();
             groupTag.put("group", entry.getValue().write());
             groupTag.put("pos", entry.getKey().write());
-            compound.put(entry.getKey().x + ";" + entry.getKey().z, groupTag);
+            compound.put(entry.getKey().x + ";" + entry.getKey().z + ";" + entry.getKey().facing.get2DDataValue(), groupTag);
         }
         return compound;
     }
