@@ -18,6 +18,7 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
+import net.minecraft.nbt.NBTUtil;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -31,7 +32,9 @@ import net.minecraftforge.fluids.IFluidBlock;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -314,14 +317,22 @@ public class ElevatorCage {
         compound.setInteger("xSize", this.xSize);
         compound.setInteger("ySize", this.ySize);
         compound.setInteger("zSize", this.zSize);
-        int[] stateIds = new int[this.xSize * this.ySize * this.zSize];
+        NBTTagList palette = new NBTTagList();
+        Map<IBlockState,Integer> paletteIndices = new HashMap<>();
+        int[] stateIndices = new int[this.xSize * this.ySize * this.zSize];
         NBTTagList entityData = new NBTTagList();
         for(int x = 0; x < this.xSize; x++){
             for(int y = 0; y < this.ySize; y++){
                 for(int z = 0; z < this.zSize; z++){
                     int index = x * this.ySize * this.zSize + y * this.zSize + z;
                     IBlockState state = this.blockStates[x][y][z];
-                    stateIds[index] = Block.getStateId(state == null ? Blocks.AIR.getDefaultState() : state);
+                    if(state == null || state.getBlock() == Blocks.AIR)
+                        state = Blocks.AIR.getDefaultState();
+                    if(!paletteIndices.containsKey(state)){
+                        paletteIndices.put(state, palette.tagCount());
+                        palette.appendTag(NBTUtil.writeBlockState(new NBTTagCompound(), state));
+                    }
+                    stateIndices[index] = paletteIndices.get(state);
                     if(this.blockEntityData[x][y][z] != null){
                         NBTTagCompound tag = new NBTTagCompound();
                         tag.setInteger("x", x);
@@ -334,7 +345,8 @@ public class ElevatorCage {
                 }
             }
         }
-        compound.setIntArray("blockStates", stateIds);
+        compound.setTag("blockStatePalette", palette);
+        compound.setIntArray("blockStateIndices", stateIndices);
         compound.setTag("entityData", entityData);
         NBTTagList collisionBoxList = new NBTTagList();
         this.collisionBoxes.forEach(box -> collisionBoxList.appendTag(writeBox(box)));
@@ -346,13 +358,23 @@ public class ElevatorCage {
         int xSize = compound.getInteger("xSize");
         int ySize = compound.getInteger("ySize");
         int zSize = compound.getInteger("zSize");
-        int[] stateIds = compound.getIntArray("blockStates");
+        // Older versions stored numeric block state ids rather than a palette
+        boolean hasPalette = compound.hasKey("blockStatePalette");
+        NBTTagList paletteTag = compound.getTagList("blockStatePalette", Constants.NBT.TAG_COMPOUND);
+        IBlockState[] palette = new IBlockState[paletteTag.tagCount()];
+        for(int i = 0; i < palette.length; i++)
+            palette[i] = NBTUtil.readBlockState(paletteTag.getCompoundTagAt(i));
+        int[] stateIds = compound.getIntArray(hasPalette ? "blockStateIndices" : "blockStates");
         IBlockState[][][] blockStates = new IBlockState[xSize][ySize][zSize];
         for(int x = 0; x < xSize; x++){
             for(int y = 0; y < ySize; y++){
                 for(int z = 0; z < zSize; z++){
                     int index = x * ySize * zSize + y * zSize + z;
-                    IBlockState state = Block.getStateById(stateIds[index]);
+                    IBlockState state;
+                    if(hasPalette)
+                        state = stateIds[index] >= 0 && stateIds[index] < palette.length ? palette[stateIds[index]] : Blocks.AIR.getDefaultState();
+                    else
+                        state = Block.getStateById(stateIds[index]);
                     blockStates[x][y][z] = state.getBlock() == Blocks.AIR ? null : state;
                 }
             }
