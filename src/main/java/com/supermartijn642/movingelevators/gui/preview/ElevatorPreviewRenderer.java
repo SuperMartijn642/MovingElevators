@@ -53,7 +53,7 @@ public class ElevatorPreviewRenderer {
         if(state.getBlock() != Blocks.AIR){
             BlockStateModel model = ClientUtils.getBlockRenderer().getBlockModel(state);
             RenderType renderType = ItemBlockRenderTypes.getRenderType(state);
-            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), pos, 0);
+            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), capture.getWorldPos(pos), 0);
             ModelBlockRenderer.renderModel(poseStack.last(), renderTypeBuffer.getBuffer(renderType), model, ARGB.redFloat(tint), ARGB.greenFloat(tint), ARGB.blueFloat(tint), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         }
 
