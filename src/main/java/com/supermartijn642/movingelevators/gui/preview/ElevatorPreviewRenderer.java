@@ -71,12 +71,13 @@ public class ElevatorPreviewRenderer {
         BlockState state = capture.getBlockState(pos);
         if(state.getBlock() != Blocks.AIR){
             BlockStateModel model = ClientUtils.getBlockRenderer().getBlockModel(state);
-            ModelData modelData = capture.getLevel().getModelDataManager().getAt(pos);
+            BlockPos worldPos = capture.getWorldPos(pos);
+            ModelData modelData = capture.getLevel().getModelDataManager().getAt(worldPos);
             if(modelData == null)
                 modelData = ModelData.EMPTY;
-            model.getModelData(capture.getLevel(), pos, state, modelData);
+            model.getModelData(capture.getLevel(), worldPos, state, modelData);
             RANDOM.setSeed(42);
-            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), pos, 0);
+            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), worldPos, 0);
             for(RenderType renderType : model.getRenderTypes(state, RANDOM, modelData)){
                 RANDOM.setSeed(42);
                 ModelBlockRenderer.renderModel(poseStack.last(), renderTypeBuffer.getBuffer(renderType), model, ARGB.redFloat(tint), ARGB.greenFloat(tint), ARGB.blueFloat(tint), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, modelData, renderType);
