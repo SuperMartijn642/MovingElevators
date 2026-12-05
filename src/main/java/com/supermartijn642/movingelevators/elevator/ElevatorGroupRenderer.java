@@ -57,35 +57,29 @@ public class ElevatorGroupRenderer {
     public static void renderBlocks(MatrixStack poseStack, IRenderTypeBuffer bufferSource){
         ElevatorGroupCapability groups = ElevatorGroupCapability.get(ClientUtils.getWorld());
 
-        poseStack.pushPose();
         Vec3d camera = RenderUtils.getCameraPosition();
-        poseStack.translate(-camera.x, -camera.y, -camera.z);
         RenderType oldLayer = MinecraftForgeClient.getRenderLayer();
         for(RenderType renderType : RenderType.chunkBufferLayers()){
             ForgeHooksClient.setRenderLayer(renderType);
             for(ElevatorGroup group : groups.getGroups()){
                 if(group.isMoving() && isWithinRenderDistance(group))
-                    renderGroupBlocks(poseStack, group, renderType, bufferSource, ClientUtils.getPartialTicks());
+                    renderGroupBlocks(poseStack, group, camera, renderType, bufferSource, ClientUtils.getPartialTicks());
             }
         }
-        poseStack.popPose();
         ForgeHooksClient.setRenderLayer(oldLayer);
     }
 
     public static void renderBlockEntities(MatrixStack poseStack, float partialTicks, IRenderTypeBuffer bufferSource){
         ElevatorGroupCapability groups = ElevatorGroupCapability.get(ClientUtils.getWorld());
 
-        poseStack.pushPose();
         Vec3d camera = RenderUtils.getCameraPosition();
-        poseStack.translate(-camera.x, -camera.y, -camera.z);
         for(ElevatorGroup group : groups.getGroups()){
             if(group.isMoving() && isWithinRenderDistance(group))
-                renderGroupBlockEntities(poseStack, group, bufferSource, partialTicks);
+                renderGroupBlockEntities(poseStack, group, camera, bufferSource, partialTicks);
         }
-        poseStack.popPose();
     }
 
-    public static void renderGroupBlocks(MatrixStack poseStack, ElevatorGroup group, RenderType renderType, IRenderTypeBuffer bufferSource, float partialTicks){
+    public static void renderGroupBlocks(MatrixStack poseStack, ElevatorGroup group, Vec3d camera, RenderType renderType, IRenderTypeBuffer bufferSource, float partialTicks){
         ClientElevatorCage cage = (ClientElevatorCage)group.getCage();
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
@@ -96,6 +90,8 @@ public class ElevatorGroupRenderer {
 
         BlockRendererDispatcher blockRenderer = ClientUtils.getBlockRenderer();
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        poseStack.pushPose();
+        poseStack.translate(startPos.x - camera.x, startPos.y - camera.y, startPos.z - camera.z);
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
                 for(int z = 0; z < group.getCageSizeZ(); z++){
@@ -103,7 +99,7 @@ public class ElevatorGroupRenderer {
                         continue;
 
                     poseStack.pushPose();
-                    poseStack.translate(startPos.x + x, startPos.y + y, startPos.z + z);
+                    poseStack.translate(x, y, z);
 
                     BlockState state = cage.blockStates[x][y][z];
                     if(state.getRenderShape() == BlockRenderType.MODEL && RenderTypeLookup.canRenderInLayer(state, renderType)){
@@ -118,9 +114,10 @@ public class ElevatorGroupRenderer {
                 }
             }
         }
+        poseStack.popPose();
     }
 
-    public static void renderGroupBlockEntities(MatrixStack poseStack, ElevatorGroup group, IRenderTypeBuffer buffer, float partialTicks){
+    public static void renderGroupBlockEntities(MatrixStack poseStack, ElevatorGroup group, Vec3d camera, IRenderTypeBuffer buffer, float partialTicks){
         ClientElevatorCage cage = (ClientElevatorCage)group.getCage();
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
@@ -128,6 +125,8 @@ public class ElevatorGroupRenderer {
         BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
 
+        poseStack.pushPose();
+        poseStack.translate(startPos.x - camera.x, startPos.y - camera.y, startPos.z - camera.z);
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
                 for(int z = 0; z < group.getCageSizeZ(); z++){
@@ -135,7 +134,7 @@ public class ElevatorGroupRenderer {
                         continue;
 
                     poseStack.pushPose();
-                    poseStack.translate(startPos.x + x, startPos.y + y, startPos.z + z);
+                    poseStack.translate(x, y, z);
 
                     TileEntity entity = cage.blockEntities[x][y][z];
                     TileEntityRendererDispatcher.instance.render(entity, partialTicks, poseStack, buffer);
@@ -144,6 +143,7 @@ public class ElevatorGroupRenderer {
                 }
             }
         }
+        poseStack.popPose();
     }
 
     public static void renderGroupCageOutlines(MatrixStack poseStack, ElevatorGroup group){
