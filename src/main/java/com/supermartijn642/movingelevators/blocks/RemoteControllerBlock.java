@@ -50,14 +50,14 @@ public class RemoteControllerBlock extends ElevatorInputBlock {
     }
 
     @Override
-    public void onBlockPlacedBy(World level, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack){
+    public void onBlockPlacedBy(World level, BlockPos pos, IBlockState state, @Nullable EntityLivingBase placer, ItemStack stack){
         TileEntity entity = level.getTileEntity(pos);
         if(entity instanceof RemoteControllerBlockEntity){
             NBTTagCompound compound = stack.getTagCompound();
             if(compound == null || !compound.hasKey("controllerDim"))
                 return;
             ((RemoteControllerBlockEntity)entity).setValues(
-                placer.getHorizontalFacing().getOpposite(),
+                placer == null ? EnumFacing.NORTH : placer.getHorizontalFacing().getOpposite(),
                 new BlockPos(compound.getInteger("controllerX"), compound.getInteger("controllerY"), compound.getInteger("controllerZ")),
                 compound.hasKey("controllerFacing", Constants.NBT.TAG_INT) ? EnumFacing.getHorizontal(compound.getInteger("controllerFacing")) : null
             );
