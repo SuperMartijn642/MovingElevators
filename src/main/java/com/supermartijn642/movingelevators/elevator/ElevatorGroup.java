@@ -581,9 +581,10 @@ public class ElevatorGroup {
         for(int x = 0; x < this.cageSizeX; x++){
             for(int y = minY; y < maxY; y++){
                 for(int z = 0; z < this.cageSizeZ; z++){
-                    if(!this.level.isEmptyBlock(startPos.offset(x, y, z))){
+                    BlockState state = this.level.getBlockState(startPos.offset(x, y, z));
+                    if(!this.level.isEmptyBlock(startPos.offset(x, y, z)) && !(state.getMaterial().isReplaceable() && !state.hasTileEntity())){
                         if(requester instanceof ServerPlayerEntity){
-                            ITextComponent block = TextComponents.block(this.level.getBlockState(startPos.offset(x, y, z)).getBlock()).color(TextFormatting.GOLD).get();
+                            ITextComponent block = TextComponents.block(state.getBlock()).color(TextFormatting.GOLD).get();
                             ITextComponent position = TextComponents.string("(").color(TextFormatting.GRAY)
                                 .append(TextComponents.number(startPos.getX() + x).color(TextFormatting.GOLD).get()).string(",").color(TextFormatting.GRAY)
                                 .append(TextComponents.number(startPos.getY() + y).color(TextFormatting.GOLD).get()).string(",").color(TextFormatting.GRAY)
