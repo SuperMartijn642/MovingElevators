@@ -93,6 +93,7 @@ public class ElevatorGroupRenderer {
         BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
         Level level = ClientUtils.getWorld();
+        state.startPos = startPos;
 
         // Block models
         state.blockCount = group.getCageSizeX() * group.getCageSizeY() * group.getCageSizeZ();
@@ -133,7 +134,7 @@ public class ElevatorGroupRenderer {
                     );
                     if(state.blockPositions[index] == null)
                         state.blockPositions[index] = new Vector3f();
-                    state.blockPositions[index].set(startPos.x + x, startPos.y + y, startPos.z + z);
+                    state.blockPositions[index].set(x, y, z);
                     state.blockRenderStates[index] = blockRenderState;
                     index++;
                 }
@@ -172,7 +173,7 @@ public class ElevatorGroupRenderer {
                         continue;
                     if(state.entityPositions[index] == null)
                         state.entityPositions[index] = new Vector3f();
-                    state.entityPositions[index].set(startPos.x + x, startPos.y + y, startPos.z + z);
+                    state.entityPositions[index].set(x, y, z);
                     state.entityRenderStates[index] = entityRenderState;
                     index++;
                 }
@@ -185,15 +186,15 @@ public class ElevatorGroupRenderer {
         if(groupsToRender == 0)
             return;
 
-        poseStack.pushPose();
-        Vec3 cameraPosition = cameraRenderState.pos;
-        poseStack.translate(-cameraPosition.x, -cameraPosition.y, -cameraPosition.z);
         for(int i = 0; i < groupsToRender; i++)
             submitGroup(poseStack, groupRenderStates.get(i), cameraRenderState, submitNodeStorage);
-        poseStack.popPose();
     }
 
     private static void submitGroup(PoseStack poseStack, GroupRenderState group, CameraRenderState cameraRenderState, SubmitNodeStorage submitNodeStorage){
+        poseStack.pushPose();
+        Vec3 cameraPosition = cameraRenderState.pos;
+        poseStack.translate(group.startPos.x - cameraPosition.x, group.startPos.y - cameraPosition.y, group.startPos.z - cameraPosition.z);
+
         // Block models
         for(int i = 0; i < group.blockCount; i++){
             Vector3f position = group.blockPositions[i];
@@ -213,6 +214,8 @@ public class ElevatorGroupRenderer {
             ClientUtils.getMinecraft().getBlockEntityRenderDispatcher().submit(entityRenderState, poseStack, submitNodeStorage, cameraRenderState);
             poseStack.popPose();
         }
+
+        poseStack.popPose();
     }
 
     public static void renderGroupCageOutlines(PoseStack poseStack, ElevatorGroup group){
@@ -233,6 +236,7 @@ public class ElevatorGroupRenderer {
     }
 
     private static class GroupRenderState {
+        Vec3 startPos;
         int blockCount;
         Vector3f[] blockPositions;
         BlockModelRenderState[] blockRenderStates;
