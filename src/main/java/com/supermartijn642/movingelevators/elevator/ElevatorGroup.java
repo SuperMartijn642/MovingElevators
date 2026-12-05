@@ -697,6 +697,9 @@ public void read(NBTTagCompound compound){
             for(NBTBase tag : floorDataTag)
                 this.floorData.add(FloorData.read((NBTTagCompound)tag));
         }
+    }else{
+        for(int i = 0; i < this.floors.size(); i++)
+            this.floorData.add(new FloorData(null, EnumDyeColor.GRAY));
     }
 }
 
