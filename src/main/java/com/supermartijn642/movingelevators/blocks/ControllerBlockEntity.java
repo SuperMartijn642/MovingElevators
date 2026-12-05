@@ -5,6 +5,7 @@ import com.supermartijn642.movingelevators.elevator.ElevatorGroup;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroupCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -115,5 +116,13 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     @Override
     public int getFloorLevel(){
         return this.worldPosition.getY();
+    }
+
+    public boolean canPlayerEdit(Player player){
+        return player.level() == this.level
+            && player.canInteractWithBlock(this.worldPosition, 1.0)
+            && player.mayBuild()
+            && this.level.mayInteract(player, this.worldPosition)
+            && this.hasGroup();
     }
 }
