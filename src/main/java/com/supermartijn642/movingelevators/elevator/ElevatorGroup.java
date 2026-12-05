@@ -120,7 +120,9 @@ public class ElevatorGroup {
         this.isMoving = false;
 
         this.cage.place(this.level, this.getCageAnchorBlockPos(this.targetY));
-        this.floorData.get(this.getFloorNumber(this.targetY)).isCageAvailable = true;
+        int floor = this.getFloorNumber(this.targetY);
+        if(floor >= 0)
+            this.floorData.get(floor).isCageAvailable = true;
 
         this.moveElevator(this.lastY, this.currentY);
 
