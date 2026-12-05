@@ -50,8 +50,9 @@ public class ElevatorPreviewRenderer {
         BlockState state = capture.getBlockState(pos);
         if(state.getBlock() != Blocks.AIR){
             BlockStateModel model = ClientUtils.getBlockRenderer().getBlockModel(state);
-            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), pos, 0);
-            ModelBlockRenderer.renderModel(poseStack.last(), renderTypeBuffer, model, ARGB.redFloat(tint), ARGB.greenFloat(tint), ARGB.blueFloat(tint), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, capture.getLevel(), pos, state);
+            BlockPos worldPos = capture.getWorldPos(pos);
+            int tint = ClientUtils.getMinecraft().getBlockColors().getColor(state, capture.getLevel(), worldPos, 0);
+            ModelBlockRenderer.renderModel(poseStack.last(), renderTypeBuffer, model, ARGB.redFloat(tint), ARGB.greenFloat(tint), ARGB.blueFloat(tint), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, capture.getLevel(), worldPos, state);
         }
 
         BlockEntity blockEntity = capture.getBlockEntity(pos);
