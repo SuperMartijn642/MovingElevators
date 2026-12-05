@@ -3,6 +3,7 @@ package com.supermartijn642.movingelevators.blocks;
 import com.supermartijn642.movingelevators.MovingElevators;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroup;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroupCapability;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -118,5 +119,13 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     @Override
     public int getFloorLevel(){
         return this.pos.getY();
+    }
+
+    public boolean canPlayerEdit(EntityPlayer player){
+        return player.world == this.world
+            && player.getDistanceSq(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64
+            && player.isAllowEdit()
+            && this.world.isBlockModifiable(player, this.pos)
+            && this.hasGroup();
     }
 }

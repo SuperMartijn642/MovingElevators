@@ -43,6 +43,8 @@ public class PacketSetFloorName extends BlockEntityBasePacket<ControllerBlockEnt
 
     @Override
     protected void handle(ControllerBlockEntity blockEntity, PacketContext context){
+        if(!blockEntity.canPlayerEdit(context.getSendingPlayer()))
+            return;
         blockEntity.setFloorName(this.name == null || this.name.trim().isEmpty() ? null : this.name);
     }
 }
