@@ -204,7 +204,7 @@ public class ElevatorGroupCapability {
             NBTTagCompound groupTag = new NBTTagCompound();
             groupTag.setTag("group", entry.getValue().write());
             groupTag.setTag("pos", entry.getKey().write());
-            compound.setTag(entry.getKey().x + ";" + entry.getKey().z, groupTag);
+            compound.setTag(entry.getKey().x + ";" + entry.getKey().z + ";" + entry.getKey().facing.getHorizontalIndex(), groupTag);
         }
         return compound;
     }
