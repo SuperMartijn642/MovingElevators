@@ -748,7 +748,7 @@ public class ElevatorGroup {
 
     public void validateControllersExist(ChunkAccess chunk){
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(this.x, 0, this.z);
-        for(int floor = 0; floor < this.floors.size(); floor++){
+        for(int floor = this.floors.size() - 1; floor >= 0; floor--){
             pos.setY(this.floors.get(floor));
             if(!(chunk.getBlockEntity(pos) instanceof ControllerBlockEntity))
                 this.removeFloor(floor);
