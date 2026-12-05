@@ -9,8 +9,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Created 3/29/2020 by SuperMartijn642
@@ -127,5 +129,13 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     @Override
     public int getFloorLevel(){
         return this.worldPosition.getY();
+    }
+
+    public boolean canPlayerEdit(Player player){
+        return player.level() == this.level
+            && player.distanceToSqr(Vec3.atCenterOf(this.worldPosition)) <= 64
+            && player.mayBuild()
+            && this.level.mayInteract(player, this.worldPosition)
+            && this.hasGroup();
     }
 }
