@@ -28,6 +28,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunk;
+import net.minecraftforge.common.util.Constants;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -690,9 +691,14 @@ public class ElevatorGroup {
         for(int y : compound.getIntArray("floors"))
             this.floors.add(y);
         this.floorData.clear();
-        ListNBT floorDataTag = (ListNBT)compound.get("floorData");
-        for(INBT data : floorDataTag)
-            this.floorData.add(FloorData.read((CompoundNBT)data));
+        if(compound.contains("floorData", Constants.NBT.TAG_LIST)){
+            ListNBT floorDataTag = (ListNBT)compound.get("floorData");
+            for(INBT data : floorDataTag)
+                this.floorData.add(FloorData.read((CompoundNBT)data));
+        }else{
+            for(int i = 0; i < this.floors.size(); i++)
+                this.floorData.add(new FloorData(null, DyeColor.GRAY));
+        }
     }
 
     private BlockPos getPos(int y){
