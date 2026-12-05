@@ -689,9 +689,14 @@ public class ElevatorGroup {
         for(int y : compound.getIntArray("floors"))
             this.floors.add(y);
         this.floorData.clear();
-        ListTag floorDataTag = (ListTag)compound.get("floorData");
-        for(Tag data : floorDataTag)
-            this.floorData.add(FloorData.read((CompoundTag)data));
+        if(compound.contains("floorData", Tag.TAG_LIST)){
+            ListTag floorDataTag = (ListTag)compound.get("floorData");
+            for(Tag data : floorDataTag)
+                this.floorData.add(FloorData.read((CompoundTag)data));
+        }else{
+            for(int i = 0; i < this.floors.size(); i++)
+                this.floorData.add(new FloorData(null, DyeColor.GRAY));
+        }
     }
 
     private BlockPos getPos(int y){
