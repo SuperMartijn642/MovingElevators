@@ -19,6 +19,8 @@ public class PacketIncreaseCabinWidth extends BlockEntityBasePacket<ControllerBl
 
     @Override
     protected void handle(ControllerBlockEntity elevatorEntity, PacketContext packetContext){
+        if(!elevatorEntity.canPlayerEdit(packetContext.getSendingPlayer()))
+            return;
         elevatorEntity.getGroup().increaseCageWidth();
     }
 }
