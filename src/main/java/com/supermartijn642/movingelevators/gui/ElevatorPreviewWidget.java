@@ -57,18 +57,18 @@ public class ElevatorPreviewWidget extends BaseWidget {
 
         WorldBlockCapture capture = new WorldBlockCapture(group.level);
 
-        capture.putBlock(elevatorEntity.getPos(), elevatorEntity.getPos());
+        capture.putBlock(elevatorEntity.getPos().subtract(anchorPos), elevatorEntity.getPos());
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
                 for(int z = 0; z < group.getCageSizeZ(); z++){
                     BlockPos pos = anchorPos.add(x, y, z);
-                    capture.putBlock(pos, pos);
+                    capture.putBlock(new BlockPos(x, y, z), pos);
                 }
             }
         }
 
         // Get the bounding boxes
-        AxisAlignedBB cabinBox = new AxisAlignedBB(anchorPos, anchorPos.add(group.getCageSizeX(), group.getCageSizeY(), group.getCageSizeZ())).grow(0.1);
+        AxisAlignedBB cabinBox = new AxisAlignedBB(0, 0, 0, group.getCageSizeX(), group.getCageSizeY(), group.getCageSizeZ()).grow(0.1);
         BlockPos previewSizeIncrease = this.previewSizeIncrease.get();
         BlockPos previewOffset = this.previewOffset.get();
         AxisAlignedBB previewBox = null;
@@ -96,6 +96,9 @@ public class ElevatorPreviewWidget extends BaseWidget {
                 anchorZ = group.z - cabinWidth / 2 - sideOffset;
             }
             anchorY += heightOffset;
+            anchorX -= anchorPos.getX();
+            anchorY -= anchorPos.getY();
+            anchorZ -= anchorPos.getZ();
             previewBox = new AxisAlignedBB(anchorX, anchorY, anchorZ, anchorX + (group.facing.getAxis() == EnumFacing.Axis.X ? cabinDepth : cabinWidth), anchorY + cabinHeight, anchorZ + (group.facing.getAxis() == EnumFacing.Axis.Z ? cabinDepth : cabinWidth)).grow(0.1);
         }
 

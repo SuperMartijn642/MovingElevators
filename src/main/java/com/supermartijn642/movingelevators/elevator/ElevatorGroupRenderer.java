@@ -66,19 +66,10 @@ public class ElevatorGroupRenderer {
         double d3 = renderViewEntity.lastTickPosX + (renderViewEntity.posX - renderViewEntity.lastTickPosX) * partialTicks;
         double d4 = renderViewEntity.lastTickPosY + (renderViewEntity.posY - renderViewEntity.lastTickPosY) * partialTicks;
         double d5 = renderViewEntity.lastTickPosZ + (renderViewEntity.posZ - renderViewEntity.lastTickPosZ) * partialTicks;
-        GlStateManager.translate(-d3, -d4, -d5);
-        BufferBuilder buffer = null;
         for(ElevatorGroup group : groups.getGroups()){
-            if(group.isMoving() && isWithinRenderDistance(group)){
-                if(buffer == null){
-                    buffer = Tessellator.getInstance().getBuffer();
-                    buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-                }
-                renderGroupBlocks(group, renderType, buffer, partialTicks);
-            }
+            if(group.isMoving() && isWithinRenderDistance(group))
+                renderGroupBlocks(group, renderType, d3, d4, d5, partialTicks);
         }
-        if(buffer != null)
-            Tessellator.getInstance().draw();
         GlStateManager.popMatrix();
         ForgeHooksClient.setRenderLayer(oldLayer);
     }
@@ -92,7 +83,7 @@ public class ElevatorGroupRenderer {
         }
     }
 
-    public static void renderGroupBlocks(ElevatorGroup group, BlockRenderLayer renderType, BufferBuilder buffer, float partialTicks){
+    public static void renderGroupBlocks(ElevatorGroup group, BlockRenderLayer renderType, double cameraX, double cameraY, double cameraZ, float partialTicks){
         ClientElevatorCage cage = (ClientElevatorCage)group.getCage();
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
@@ -101,6 +92,11 @@ public class ElevatorGroupRenderer {
         cage.loadRenderInfo(anchorPos, group);
         World level = ClientElevatorCage.getFakeLevel();
 
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(anchorPos.getX() - cameraX, startPos.y - cameraY, anchorPos.getZ() - cameraZ);
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
+
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
@@ -108,7 +104,7 @@ public class ElevatorGroupRenderer {
                     if(cage.blockStates[x][y][z] == null)
                         continue;
 
-                    buffer.setTranslation(0, startPos.y - anchorPos.getY(), 0);
+                    buffer.setTranslation(-anchorPos.getX(), -anchorPos.getY(), -anchorPos.getZ());
 
                     IBlockState state = cage.blockStates[x][y][z];
                     if(state.getRenderType() == EnumBlockRenderType.MODEL && state.getBlock().canRenderInLayer(state, renderType)){
@@ -120,6 +116,9 @@ public class ElevatorGroupRenderer {
                 }
             }
         }
+
+        Tessellator.getInstance().draw();
+        GlStateManager.popMatrix();
     }
 
     public static void renderGroupBlockEntities(ElevatorGroup group, float partialTicks){

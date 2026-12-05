@@ -37,7 +37,7 @@ public class WorldBlockCapture {
     }
 
     public Iterable<BlockPos> getBlockLocations(){
-        return this.blocks.values();
+        return this.blocks.keySet();
     }
 
     public AxisAlignedBB getBounds(){
