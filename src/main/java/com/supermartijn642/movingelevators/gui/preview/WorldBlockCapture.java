@@ -36,8 +36,13 @@ public class WorldBlockCapture {
         return worldPos == null ? null : this.level.getBlockEntity(worldPos);
     }
 
+    public BlockPos getWorldPos(BlockPos pos){
+        BlockPos worldPos = this.blocks.get(pos);
+        return worldPos == null ? pos : worldPos;
+    }
+
     public Iterable<BlockPos> getBlockLocations(){
-        return this.blocks.values();
+        return this.blocks.keySet();
     }
 
     public AABB getBounds(){
