@@ -143,6 +143,8 @@ public class ElevatorGroupCapability {
     public void remove(ControllerBlockEntity controller){
         ElevatorGroupPosition pos = new ElevatorGroupPosition(controller.getBlockPos(), controller.getFacing());
         ElevatorGroup group = this.groups.get(pos);
+        if(group == null)
+            return;
         group.remove(controller);
         if(group.getFloorCount() == 0)
             this.removeGroup(pos);
