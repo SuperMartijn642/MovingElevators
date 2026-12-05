@@ -61,27 +61,19 @@ public class ElevatorGroupRenderer {
     public static void renderBlocks(PoseStack poseStack, MultiBufferSource bufferSource){
         ElevatorGroupCapability groups = ElevatorGroupCapability.get(ClientUtils.getWorld());
 
-        poseStack.pushPose();
-        Vec3 camera = RenderUtils.getCameraPosition();
-        poseStack.translate(-camera.x, -camera.y, -camera.z);
         for(ElevatorGroup group : groups.getGroups()){
             if(group.isMoving() && isWithinRenderDistance(group))
                 renderGroupBlocks(poseStack, group, bufferSource, ClientUtils.getPartialTicks());
         }
-        poseStack.popPose();
     }
 
     public static void renderBlockEntities(PoseStack poseStack, float partialTicks, MultiBufferSource bufferSource){
         ElevatorGroupCapability groups = ElevatorGroupCapability.get(ClientUtils.getWorld());
 
-        poseStack.pushPose();
-        Vec3 camera = RenderUtils.getCameraPosition();
-        poseStack.translate(-camera.x, -camera.y, -camera.z);
         for(ElevatorGroup group : groups.getGroups()){
             if(group.isMoving() && isWithinRenderDistance(group))
                 renderGroupBlockEntities(poseStack, group, bufferSource, partialTicks);
         }
-        poseStack.popPose();
     }
 
     public static void renderGroupBlocks(PoseStack poseStack, ElevatorGroup group, MultiBufferSource bufferSource, float partialTicks){
@@ -92,6 +84,7 @@ public class ElevatorGroupRenderer {
         BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
         Level level = ClientElevatorCage.getFakeLevel();
+        Vec3 camera = RenderUtils.getCameraPosition();
 
         BlockRenderDispatcher blockRenderer = ClientUtils.getBlockRenderer();
         Function<RenderType,VertexConsumer> vertexConsumerProvider = layer -> bufferSource.getBuffer(RenderTypeHelper.getEntityRenderType(layer));
@@ -103,7 +96,7 @@ public class ElevatorGroupRenderer {
                         continue;
 
                     poseStack.pushPose();
-                    poseStack.translate(startPos.x + x, startPos.y + y, startPos.z + z);
+                    poseStack.translate(startPos.x - camera.x + x, startPos.y - camera.y + y, startPos.z - camera.z + z);
 
                     BlockState state = cage.blockStates[x][y][z];
                     if(state.getRenderShape() == RenderShape.MODEL){
@@ -125,6 +118,7 @@ public class ElevatorGroupRenderer {
         Vec3 startPos = group.getCageAnchorPos(renderY);
         BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
+        Vec3 camera = RenderUtils.getCameraPosition();
 
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
@@ -133,7 +127,7 @@ public class ElevatorGroupRenderer {
                         continue;
 
                     poseStack.pushPose();
-                    poseStack.translate(startPos.x + x, startPos.y + y, startPos.z + z);
+                    poseStack.translate(startPos.x - camera.x + x, startPos.y - camera.y + y, startPos.z - camera.z + z);
 
                     BlockEntity entity = cage.blockEntities[x][y][z];
                     ClientUtils.getMinecraft().getBlockEntityRenderDispatcher().render(entity, partialTicks, poseStack, buffer);
