@@ -232,7 +232,9 @@ public class ElevatorGroup {
     }
 
     public void remove(ControllerBlockEntity entity){
-        this.removeFloor(this.getFloorNumber(entity.getPos().getY()));
+        int floor = this.getFloorNumber(entity.getPos().getY());
+        if(floor >= 0)
+            this.removeFloor(floor);
     }
 
     private void removeFloor(int floor){
