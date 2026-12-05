@@ -4,6 +4,7 @@ import com.google.gson.JsonParseException;
 import com.supermartijn642.movingelevators.MovingElevators;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroup;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroupCapability;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.Direction;
@@ -124,5 +125,13 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     @Override
     public int getFloorLevel(){
         return this.worldPosition.getY();
+    }
+
+    public boolean canPlayerEdit(PlayerEntity player){
+        return player.level == this.level
+            && player.distanceToSqr(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5) <= 64
+            && player.mayBuild()
+            && this.level.mayInteract(player, this.worldPosition)
+            && this.hasGroup();
     }
 }
