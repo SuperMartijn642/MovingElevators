@@ -59,7 +59,7 @@ public class RemoteControllerBlock extends ElevatorInputBlock {
             if(compound == null || !compound.contains("controllerDim"))
                 return;
             ((RemoteControllerBlockEntity)entity).setValues(
-                placer.getDirection().getOpposite(),
+                placer == null ? Direction.NORTH : placer.getDirection().getOpposite(),
                 new BlockPos(compound.getInt("controllerX"), compound.getInt("controllerY"), compound.getInt("controllerZ")),
                 compound.contains("controllerFacing", Constants.NBT.TAG_INT) ? Direction.from2DDataValue(compound.getInt("controllerFacing")) : null
             );
