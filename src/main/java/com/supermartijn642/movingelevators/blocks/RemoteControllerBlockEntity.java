@@ -107,7 +107,7 @@ public class RemoteControllerBlockEntity extends ElevatorInputBlockEntity {
     }
 
     public ControllerBlockEntity getController(){
-        if(this.level == null || this.controllerPos == null)
+        if(this.level == null || this.controllerPos == null || !this.level.isLoaded(this.controllerPos))
             return null;
         BlockEntity entity = this.level.getBlockEntity(this.controllerPos);
         return entity instanceof ControllerBlockEntity ? (ControllerBlockEntity)entity : null;
