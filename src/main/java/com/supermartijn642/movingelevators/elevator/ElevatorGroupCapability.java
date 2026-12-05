@@ -91,8 +91,10 @@ public class ElevatorGroupCapability {
     }
 
     public void tick(){
-        for(ElevatorGroup group : this.groups.values())
-            group.update();
+        for(ElevatorGroup group : new ArrayList<>(this.groups.values())){ // Groups may be removed whilst updating, hence create a copy of the list
+            if(group.getFloorCount() > 0)
+                group.update();
+        }
     }
 
     public void updateGroup(ElevatorGroup group){
