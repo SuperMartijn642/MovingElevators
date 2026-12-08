@@ -58,7 +58,7 @@ public class ElevatorCabinLevel extends Level {
     private BlockPos minPos, maxPos;
 
     protected ElevatorCabinLevel(ClientLevel clientLevel){
-        super(null, clientLevel.dimension(), clientLevel.registryAccess(), clientLevel.dimensionTypeRegistration(), true, false, 0, 512);
+        super(null, clientLevel.dimension(), clientLevel.registryAccess(), clientLevel.dimensionTypeRegistration(), true, 512);
         this.level = clientLevel;
     }
 
@@ -125,11 +125,6 @@ public class ElevatorCabinLevel extends Level {
 
     @Override
     public void explode(@Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator explosionDamageCalculator, double d, double e, double f, float g, boolean bl, ExplosionInteraction explosionInteraction, ParticleOptions particleOptions, ParticleOptions particleOptions2, WeightedList<ExplosionParticleInfo> weightedList, Holder<SoundEvent> holder){
-    }
-
-    @Override
-    public String gatherChunkSourceStats(){
-        return "";
     }
 
     @Nullable
@@ -278,8 +273,8 @@ public class ElevatorCabinLevel extends Level {
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k){
-        return this.level.getUncachedNoiseBiome(i, j, k);
+    public Holder<Biome> getUncachedBiome(int i, int j, int k){
+        return this.level.getUncachedBiome(i, j, k);
     }
 
     @Override

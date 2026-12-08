@@ -2,18 +2,14 @@ package com.supermartijn642.movingelevators.gui.preview;
 
 import com.google.common.collect.Maps;
 import com.supermartijn642.core.ClientUtils;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.client.color.block.BlockTintSource;
+import com.supermartijn642.core.render.RenderUtils;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -21,19 +17,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 
-import java.util.List;
 import java.util.Map;
 
 /**
  * Created 25/12/2021 by SuperMartijn642
  */
 public class WorldBlockCapture {
-
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private final ClientLevel level;
     private final Map<BlockPos,BlockPos> capturePosToWorldPos = Maps.newHashMap();
@@ -92,12 +82,7 @@ public class WorldBlockCapture {
             if(blockRenderState == null)
                 blockRenderState = state.blockRenderStates[index] = new BlockModelRenderState();
             BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(block);
-            List<BlockStateModelPart> parts = blockRenderState.setupModel(IDENTITY_MATRIX, model.hasMaterialFlag(this.level, pos, block, BakedQuad.FLAG_TRANSLUCENT));
-            RANDOM_SOURCE.setSeed(block.getSeed(pos));
-            model.collectParts(this.level, pos, block, RANDOM_SOURCE, parts);
-            IntList tintLayers = blockRenderState.tintLayers();
-            for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(block))
-                tintLayers.add(tintSource.colorInWorld(block, this.level, pos));
+            RenderUtils.setupBlockModel(blockRenderState, model, this.level, pos, block, block.getSeed(pos));
             state.blockLighting[index] = LightCoordsUtil.pack(
                 this.level.getBrightness(LightLayer.BLOCK, pos),
                 this.level.getBrightness(LightLayer.SKY, pos)
