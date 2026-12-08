@@ -1,7 +1,7 @@
+## Update to Minecraft 26.4
+
 ### Moving Elevators 1.4.13
 - Fixed errors in the log caused by leftover texture files
-
-## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
 
