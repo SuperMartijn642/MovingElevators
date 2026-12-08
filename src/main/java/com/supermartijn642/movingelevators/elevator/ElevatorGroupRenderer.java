@@ -5,9 +5,6 @@ import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.block.BlockShape;
 import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.core.render.RenderWorldEvent;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -17,18 +14,14 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -39,9 +32,6 @@ import java.util.List;
  * Created 11/8/2020 by SuperMartijn642
  */
 public class ElevatorGroupRenderer {
-
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private static int groupsToRender = 0;
     private static final List<GroupRenderState> groupRenderStates = new ArrayList<>();
@@ -125,13 +115,8 @@ public class ElevatorGroupRenderer {
                     else
                         blockRenderState.clear();
                     BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(block);
-                    QuadEmitter emitter = blockRenderState.setupMesh(IDENTITY_MATRIX, model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
                     dummyBlockPos.set(anchorPos.getX() + x, anchorPos.getY() + y, anchorPos.getZ() + z);
-                    RANDOM_SOURCE.setSeed(block.getSeed(dummyBlockPos));
-                    model.emitQuads(emitter, ClientElevatorCage.getFakeLevel(), dummyBlockPos, block, RANDOM_SOURCE, _ -> false);
-                    IntList tintLayers = blockRenderState.tintLayers();
-                    for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(block))
-                        tintLayers.add(tintSource.colorInWorld(block, ClientElevatorCage.getFakeLevel(), dummyBlockPos));
+                    RenderUtils.setupBlockModel(blockRenderState, model, ClientElevatorCage.getFakeLevel(), dummyBlockPos, block, block.getSeed(dummyBlockPos));
                     state.blockLighting[index] = LightCoordsUtil.pack(
                         level.getBrightness(LightLayer.BLOCK, dummyBlockPos),
                         level.getBrightness(LightLayer.SKY, dummyBlockPos)

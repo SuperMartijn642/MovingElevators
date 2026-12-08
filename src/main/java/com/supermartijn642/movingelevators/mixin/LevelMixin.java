@@ -25,7 +25,7 @@ public class LevelMixin implements MovingElevatorsLevel {
         method = "<init>",
         at = @At("TAIL")
     )
-    private void constructor(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, boolean bl2, long l, int i, CallbackInfo ci){
+    private void constructor(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, int i, CallbackInfo ci){
         //noinspection DataFlowIssue
         Level level = (Level)(Object)this;
         this.movingelevatorsElevatorGroupCapability = new ElevatorGroupCapability(level);

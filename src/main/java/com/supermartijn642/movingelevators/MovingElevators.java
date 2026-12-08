@@ -18,7 +18,7 @@ import com.supermartijn642.movingelevators.packets.*;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import org.slf4j.Logger;
 
@@ -87,7 +87,7 @@ public class MovingElevators implements ModInitializer {
     private static void register(){
         RegistrationHandler handler = RegistrationHandler.get("movingelevators");
         // Blocks
-        Supplier<BlockProperties> properties = () -> BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).destroyTime(1.5f).explosionResistance(6);
+        Supplier<BlockProperties> properties = () -> BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(BlockSoundSets.METAL).destroyTime(1.5f).explosionResistance(6);
         handler.registerBlock("elevator_block", () -> new ControllerBlock(properties.get()));
         handler.registerBlock("display_block", () -> new DisplayBlock(properties.get()));
         handler.registerBlock("button_block", () -> new RemoteControllerBlock(properties.get()));
