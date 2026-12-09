@@ -46,6 +46,7 @@ public class ElevatorCage {
 
         BlockState[][][] states = new BlockState[xSize][ySize][zSize];
         CompoundTag[][][] entities = new CompoundTag[xSize][ySize][zSize];
+        CompoundTag[][][] clientEntities = new CompoundTag[xSize][ySize][zSize];
         Tag[][][] entityItemStacks = new CompoundTag[xSize][ySize][zSize];
         VoxelShape shape = Shapes.empty();
 
@@ -66,6 +67,13 @@ public class ElevatorCage {
                         tag.putInt("y", y);
                         tag.putInt("z", z);
                         entities[x][y][z] = tag;
+                        // Clients only need the update tag for rendering
+                        CompoundTag clientTag = entity.getUpdateTag(level.registryAccess());
+                        clientTag.putString("id", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType()).toString());
+                        clientTag.putInt("x", x);
+                        clientTag.putInt("y", y);
+                        clientTag.putInt("z", z);
+                        clientEntities[x][y][z] = clientTag;
                         // Create an item to drop in case the block can't be placed back
                         ItemStack stack = new ItemStack(states[x][y][z].getBlock());
                         entity.saveToItem(stack, level.registryAccess());
@@ -131,8 +139,8 @@ public class ElevatorCage {
         shape.optimize();
 
         return level.isClientSide ?
-            new ClientElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toAabbs()) :
-            new ElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toAabbs());
+            new ClientElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toAabbs()) :
+            new ElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toAabbs());
     }
 
     public static boolean canCreateCage(Level level, BlockPos startPos, int xSize, int ySize, int zSize, Player requester){
@@ -174,13 +182,15 @@ public class ElevatorCage {
     public final int xSize, ySize, zSize;
     public final BlockState[][][] blockStates;
     public final CompoundTag[][][] blockEntityData;
+    public final CompoundTag[][][] clientBlockEntityData;
     public final Tag[][][] blockEntityStacks;
     public final VoxelShape shape;
     public final List<AABB> collisionBoxes;
     public final AABB bounds;
 
-    public ElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundTag[][][] blockEntityData, Tag[][][] blockEntityStacks, List<AABB> collisionBoxes){
+    public ElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundTag[][][] blockEntityData, CompoundTag[][][] clientBlockEntityData, Tag[][][] blockEntityStacks, List<AABB> collisionBoxes){
         this.blockEntityData = blockEntityData;
+        this.clientBlockEntityData = clientBlockEntityData;
         this.blockEntityStacks = blockEntityStacks;
         if(states.length != xSize || states[0].length != ySize || states[0][0].length != zSize)
             throw new IllegalArgumentException("Given size and block state array do not match!");
@@ -321,7 +331,7 @@ public class ElevatorCage {
         return drops;
     }
 
-    public CompoundTag write(){
+    public CompoundTag write(boolean forClient){
         CompoundTag compound = new CompoundTag();
         compound.putInt("xSize", this.xSize);
         compound.putInt("ySize", this.ySize);
@@ -347,8 +357,13 @@ public class ElevatorCage {
                         tag.putInt("x", x);
                         tag.putInt("y", y);
                         tag.putInt("z", z);
-                        tag.put("data", this.blockEntityData[x][y][z]);
-                        tag.put("stack", this.blockEntityStacks[x][y][z]);
+                        if(forClient)
+                            tag.put("data", this.clientBlockEntityData[x][y][z]);
+                        else{
+                            tag.put("data", this.blockEntityData[x][y][z]);
+                            tag.put("clientData", this.clientBlockEntityData[x][y][z]);
+                            tag.put("stack", this.blockEntityStacks[x][y][z]);
+                        }
                         entityData.add(tag);
                     }
                 }
@@ -389,6 +404,7 @@ public class ElevatorCage {
             }
         }
         CompoundTag[][][] entityTags = new CompoundTag[xSize][ySize][zSize];
+        CompoundTag[][][] clientEntityTags = new CompoundTag[xSize][ySize][zSize];
         CompoundTag[][][] stackTags = new CompoundTag[xSize][ySize][zSize];
         if(compound.contains("entityData", Tag.TAG_LIST)){
             ListTag entityData = compound.getList("entityData", Tag.TAG_COMPOUND);
@@ -397,6 +413,8 @@ public class ElevatorCage {
                 int y = ((CompoundTag)tag).getInt("y");
                 int z = ((CompoundTag)tag).getInt("z");
                 entityTags[x][y][z] = ((CompoundTag)tag).getCompound("data");
+                // Older versions only stored the full data
+                clientEntityTags[x][y][z] = ((CompoundTag)tag).contains("clientData", Tag.TAG_COMPOUND) ? ((CompoundTag)tag).getCompound("clientData") : entityTags[x][y][z];
                 stackTags[x][y][z] = ((CompoundTag)tag).getCompound("stack");
             }
         }
@@ -406,8 +424,8 @@ public class ElevatorCage {
             .map(ElevatorCage::readBox)
             .collect(Collectors.toList());
         return isClientSide ?
-            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes) :
-            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes);
+            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes) :
+            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes);
     }
 
     private static CompoundTag writeBox(AABB box){
