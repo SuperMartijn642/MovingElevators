@@ -14,6 +14,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTUtil;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
 import net.minecraftforge.common.util.Constants;
 
 /**
@@ -36,6 +38,10 @@ public abstract class CamoBlockEntity extends BaseBlockEntity {
 
     public IBlockState getCamoState(){
         return this.camoState;
+    }
+
+    protected void transformCamoState(Mirror mirror, Rotation rotation){
+        this.camoState = this.camoState.withMirror(mirror).withRotation(rotation);
     }
 
     public boolean hasCamoState(){
