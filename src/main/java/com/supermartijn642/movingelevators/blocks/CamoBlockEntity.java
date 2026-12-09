@@ -15,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.client.model.data.ModelData;
@@ -42,6 +44,10 @@ public abstract class CamoBlockEntity extends BaseBlockEntity {
 
     public BlockState getCamoState(){
         return this.camoState;
+    }
+
+    protected void transformCamoState(Mirror mirror, Rotation rotation){
+        this.camoState = this.camoState.mirror(mirror).rotate(rotation);
     }
 
     public boolean hasCamoState(){
