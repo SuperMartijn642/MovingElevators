@@ -2,6 +2,7 @@
 
 ### Moving Elevators 1.4.13
 - Fixed errors in the log caused by leftover texture files
+- Elevators placed from structures and schematics now keep their cabin size, offsets and speed
 
 ## Update to Minecraft 26.3
 
