@@ -5,7 +5,8 @@
   "compatibilityLevel": "${mixin_compatibility_level}",
   "mixins": [
     "LevelMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "StructureTemplateMixin"
   ],
   "client": [
     "LevelRendererMixin"
