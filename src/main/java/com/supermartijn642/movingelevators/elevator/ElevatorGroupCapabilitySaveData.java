@@ -53,7 +53,7 @@ public class ElevatorGroupCapabilitySaveData extends SavedData {
     }
 
     public CompoundTag save(){
-        return this.capability.write();
+        return this.capability.write(false);
     }
 
     public void load(CompoundTag tag){
