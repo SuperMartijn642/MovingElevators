@@ -27,8 +27,8 @@ public class ClientElevatorCage extends ElevatorCage {
     private BlockPos renderPos = null;
     public final TileEntity[][][] blockEntities;
 
-    public ClientElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundNBT[][][] blockEntityData, CompoundNBT[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
-        super(xSize, ySize, zSize, states, blockEntityData, blockEntityStacks, collisionBoxes);
+    public ClientElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundNBT[][][] blockEntityData, CompoundNBT[][][] clientBlockEntityData, CompoundNBT[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
+        super(xSize, ySize, zSize, states, blockEntityData, clientBlockEntityData, blockEntityStacks, collisionBoxes);
         this.blockEntities = new TileEntity[xSize][ySize][zSize];
     }
 
@@ -44,10 +44,10 @@ public class ClientElevatorCage extends ElevatorCage {
             for(int y = 0; y < this.ySize; y++){
                 for(int z = 0; z < this.zSize; z++){
                     this.blockEntities[x][y][z] = null;
-                    if(this.blockStates[x][y][z] == null || this.blockEntityData[x][y][z] == null)
+                    if(this.blockStates[x][y][z] == null || this.clientBlockEntityData[x][y][z] == null)
                         continue;
 
-                    CompoundNBT entityData = this.blockEntityData[x][y][z];
+                    CompoundNBT entityData = this.clientBlockEntityData[x][y][z];
                     String identifier = entityData.getString("id");
                     TileEntityType<?> entityType = Registries.BLOCK_ENTITY_TYPES.getValue(new ResourceLocation(identifier));
                     if(entityType != null){

@@ -644,14 +644,14 @@ public class ElevatorGroup {
         return removed;
     }
 
-    public CompoundNBT write(){
+    public CompoundNBT write(boolean forClient){
         CompoundNBT compound = new CompoundNBT();
         compound.putBoolean("isMoving", this.isMoving);
         if(this.isMoving){
             compound.putInt("targetY", this.targetY);
             compound.putDouble("lastY", this.lastY);
             compound.putDouble("currentY", this.currentY);
-            compound.put("cage", this.cage.write());
+            compound.put("cage", this.cage.write(forClient));
         }
         compound.putDouble("targetSpeed", this.targetSpeed);
         compound.putDouble("speed", this.speed);
@@ -690,8 +690,8 @@ public class ElevatorGroup {
                 }
                 shape.optimize();
                 this.cage = this.level.isClientSide ?
-                    new ClientElevatorCage(size, 1, size, blockStates, new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], shape.toAabbs()) :
-                    new ElevatorCage(size, 1, size, blockStates, new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], shape.toAabbs());
+                    new ClientElevatorCage(size, 1, size, blockStates, new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], shape.toAabbs()) :
+                    new ElevatorCage(size, 1, size, blockStates, new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], new CompoundNBT[size][1][size], shape.toAabbs());
             }
             this.targetSpeed = compound.getDouble("speed");
             this.speed = this.targetSpeed;
