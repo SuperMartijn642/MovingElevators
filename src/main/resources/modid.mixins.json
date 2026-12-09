@@ -6,7 +6,8 @@
   "mixins": [
     "LevelChunkMixin",
     "LevelMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "StructureTemplateMixin"
   ],
   "client": [
     "LevelRendererMixin"
