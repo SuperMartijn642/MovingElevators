@@ -61,19 +61,19 @@ public class ElevatorPreviewWidget extends BaseWidget {
         BlockPos anchorPos = group.getCageAnchorBlockPos(elevatorEntity.getBlockPos().getY());
 
         WorldBlockCapture capture = new WorldBlockCapture((ClientLevel)group.level);
-        capture.putBlock(elevatorEntity.getBlockPos(), elevatorEntity.getBlockPos());
+        capture.putBlock(elevatorEntity.getBlockPos().subtract(anchorPos), elevatorEntity.getBlockPos());
         for(int x = 0; x < group.getCageSizeX(); x++){
             for(int y = 0; y < group.getCageSizeY(); y++){
                 for(int z = 0; z < group.getCageSizeZ(); z++){
                     BlockPos pos = anchorPos.offset(x, y, z);
-                    capture.putBlock(pos, pos);
+                    capture.putBlock(new BlockPos(x, y, z), pos);
                 }
             }
         }
         capture.updateRenderState(this.captureRenderState);
 
         // Get the bounding boxes
-        AABB cabinBox = new AABB(anchorPos.getX(), anchorPos.getY(), anchorPos.getZ(), anchorPos.getX() + group.getCageSizeX(), anchorPos.getY() + group.getCageSizeY(), anchorPos.getZ() + group.getCageSizeZ()).inflate(0.1);
+        AABB cabinBox = new AABB(0, 0, 0, group.getCageSizeX(), group.getCageSizeY(), group.getCageSizeZ()).inflate(0.1);
         BlockPos previewSizeIncrease = this.previewSizeIncrease.get();
         BlockPos previewOffset = this.previewOffset.get();
         AABB previewBox;
@@ -101,6 +101,9 @@ public class ElevatorPreviewWidget extends BaseWidget {
                 anchorZ = group.z - cabinWidth / 2 - sideOffset;
             }
             anchorY += heightOffset;
+            anchorX -= anchorPos.getX();
+            anchorY -= anchorPos.getY();
+            anchorZ -= anchorPos.getZ();
             previewBox = new AABB(anchorX, anchorY, anchorZ, anchorX + (group.facing.getAxis() == Direction.Axis.X ? cabinDepth : cabinWidth), anchorY + cabinHeight, anchorZ + (group.facing.getAxis() == Direction.Axis.Z ? cabinDepth : cabinWidth)).inflate(0.1);
         }else
             previewBox = null;
