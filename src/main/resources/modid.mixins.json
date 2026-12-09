@@ -7,7 +7,8 @@
     "LevelMixin",
     "LivingEntityMixin",
     "RedStoneWireBlockMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "StructureTemplateMixin"
   ],
   "client": [],
   "server": [],
