@@ -7,6 +7,7 @@ import com.supermartijn642.core.render.RenderWorldEvent;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -73,7 +74,7 @@ public class ElevatorGroupRenderer {
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
         Vec3 startPos = group.getCageAnchorPos(renderY);
-        BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
+        BlockPos anchorPos = new BlockPos((int)startPos.x, Mth.floor(startPos.y), (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
         Level level = ClientElevatorCage.getFakeLevel();
 
@@ -109,7 +110,7 @@ public class ElevatorGroupRenderer {
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
         Vec3 startPos = group.getCageAnchorPos(renderY);
-        BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
+        BlockPos anchorPos = new BlockPos((int)startPos.x, Mth.floor(startPos.y), (int)startPos.z);
         cage.loadRenderInfo(anchorPos, group);
 
         poseStack.pushPose();
