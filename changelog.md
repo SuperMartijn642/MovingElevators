@@ -1,5 +1,6 @@
 ### Moving Elevators 1.4.13
 - Fixed errors in the log caused by leftover texture files
+- Elevators placed from structures and schematics now keep their cabin size, offsets and speed
 
 ### Moving Elevators 1.4.12
 - Added feedback when cabins contain an invalid block or when there are blocks obstructing the destination
