@@ -4,6 +4,7 @@ import com.google.common.collect.Streams;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.block.BlockShape;
 import com.supermartijn642.movingelevators.MovingElevatorsConfig;
+import com.supermartijn642.movingelevators.blocks.ControllerBlockEntity;
 import com.supermartijn642.movingelevators.extensions.MovingElevatorsLevelChunk;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockButton;
@@ -82,6 +83,9 @@ public class ElevatorCage {
                         displayTag.setTag("Lore", loreTag);
                         stack.setTagInfo("display", displayTag);
                         entityItemStacks[x][y][z] = stack.serializeNBT();
+                        // Clearing the block skips the controller's removal from its group
+                        if(!level.isRemote && entity instanceof ControllerBlockEntity && ((ControllerBlockEntity)entity).hasGroup())
+                            ((ControllerBlockEntity)entity).onRemove();
                     }
                 }
             }
