@@ -4,10 +4,13 @@ import com.google.gson.JsonParseException;
 import com.supermartijn642.movingelevators.MovingElevators;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroup;
 import com.supermartijn642.movingelevators.elevator.ElevatorGroupCapability;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.Direction;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraftforge.common.util.Constants;
 
@@ -21,6 +24,7 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     private String name;
     private DyeColor color = DyeColor.GRAY;
     private boolean showButtons = true;
+    private CompoundNBT groupSettings;
 
     public ControllerBlockEntity(){
         super(MovingElevators.elevator_tile);
@@ -30,10 +34,55 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     public void update(){
         super.update();
         if(!this.initialized){
+            // Follow the block state when the block was rotated without the block entity, e.g. as part of a structure
+            BlockState state = this.level.getBlockState(this.worldPosition);
+            if(state.getBlock() instanceof ControllerBlock && state.getValue(ControllerBlock.FACING) != this.facing)
+                this.rotateFacing(state.getValue(ControllerBlock.FACING));
             ElevatorGroupCapability.get(this.level).add(this);
             this.getGroup().updateFloorData(this, this.name, this.color);
             this.initialized = true;
         }
+    }
+
+    private void rotateFacing(Direction facing){
+        if(!this.level.isClientSide && this.facing != null){
+            if(this.groupSettings != null)
+                this.groupSettings = ElevatorGroup.transformSettings(this.groupSettings, this.facing, facing, false);
+            for(Rotation rotation : Rotation.values()){
+                if(rotation.rotate(this.facing) == facing)
+                    this.transformCamoState(Mirror.NONE, rotation);
+            }
+        }
+        this.facing = facing;
+        if(!this.level.isClientSide)
+            this.dataChanged();
+    }
+
+    @Override
+    public void mirror(Mirror mirror){
+        if(mirror == Mirror.NONE)
+            return;
+        // Mirror the stored facing, settings, and camouflage when placed as part of a mirrored structure
+        if(this.facing != null){
+            Direction facing = mirror.getRotation(this.facing).rotate(this.facing);
+            if(this.groupSettings != null)
+                this.groupSettings = ElevatorGroup.transformSettings(this.groupSettings, this.facing, facing, true);
+            this.facing = facing;
+        }
+        this.transformCamoState(mirror, Rotation.NONE);
+    }
+
+    @Override
+    public void rotate(Rotation rotation){
+        if(rotation == Rotation.NONE)
+            return;
+        if(this.facing != null){
+            Direction facing = rotation.rotate(this.facing);
+            if(this.groupSettings != null)
+                this.groupSettings = ElevatorGroup.transformSettings(this.groupSettings, this.facing, facing, false);
+            this.facing = facing;
+        }
+        this.transformCamoState(Mirror.NONE, rotation);
     }
 
     @Override
@@ -45,6 +94,14 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
 
     @Override
     protected CompoundNBT writeData(){
+        CompoundNBT compound = this.writeClientData();
+        if(this.groupSettings != null)
+            compound.put("groupSettings", this.groupSettings);
+        return compound;
+    }
+
+    @Override
+    protected CompoundNBT writeClientData(){
         CompoundNBT compound = super.writeData();
         compound.putBoolean("hasName", this.name != null);
         if(this.name != null)
@@ -72,6 +129,7 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
         this.color = DyeColor.byId(compound.getInt("color"));
         this.showButtons = !compound.contains("showButtons", Constants.NBT.TAG_BYTE) || compound.getBoolean("showButtons");
         this.facing = compound.contains("facing", Constants.NBT.TAG_INT) ? Direction.from2DDataValue(compound.getInt("facing")) : null;
+        this.groupSettings = compound.contains("groupSettings", Constants.NBT.TAG_COMPOUND) ? compound.getCompound("groupSettings") : null;
     }
 
     public void onRemove(){
@@ -110,6 +168,20 @@ public class ControllerBlockEntity extends ElevatorInputBlockEntity {
     public void toggleShowButtons(){
         this.showButtons = !this.showButtons;
         this.dataChanged();
+    }
+
+    /**
+     * @return a copy of the group's settings, or {@code null} if the controller has no copy yet
+     */
+    public CompoundNBT getGroupSettings(){
+        return this.groupSettings;
+    }
+
+    public void setGroupSettings(CompoundNBT settings){
+        if(!settings.equals(this.groupSettings)){
+            this.groupSettings = settings;
+            this.setChanged();
+        }
     }
 
     @Override

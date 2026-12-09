@@ -13,6 +13,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.nbt.NBTUtil;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.client.model.data.IModelData;
 import net.minecraftforge.client.model.data.ModelDataMap;
@@ -41,6 +43,10 @@ public abstract class CamoBlockEntity extends BaseBlockEntity {
 
     public BlockState getCamoState(){
         return this.camoState;
+    }
+
+    protected void transformCamoState(Mirror mirror, Rotation rotation){
+        this.camoState = this.camoState.mirror(mirror).rotate(rotation);
     }
 
     public boolean hasCamoState(){
