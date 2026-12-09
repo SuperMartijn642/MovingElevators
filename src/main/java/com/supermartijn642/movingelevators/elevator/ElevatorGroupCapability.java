@@ -65,7 +65,7 @@ public class ElevatorGroupCapability {
 
             @Override
             public Tag serializeNBT(){
-                return capability.map(ElevatorGroupCapability::write).orElse(null);
+                return capability.map(c -> c.write(false)).orElse(null);
             }
 
             @Override
@@ -93,7 +93,7 @@ public class ElevatorGroupCapability {
     public static void onJoinWorld(PlayerEvent.PlayerChangedDimensionEvent e){
         ServerPlayer player = (ServerPlayer)e.getEntity();
         player.level.getCapability(CAPABILITY).ifPresent(groups ->
-            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write()))
+        MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write(true)))
         );
     }
 
@@ -101,7 +101,7 @@ public class ElevatorGroupCapability {
     public static void onJoin(PlayerEvent.PlayerLoggedInEvent e){
         ServerPlayer player = (ServerPlayer)e.getEntity();
         player.level.getCapability(CAPABILITY).ifPresent(groups ->
-            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write()))
+        MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write(true)))
         );
     }
 
@@ -158,7 +158,7 @@ public class ElevatorGroupCapability {
 
     public void updateGroup(ElevatorGroup group){
         if(!this.level.isClientSide && group != null)
-            MovingElevators.CHANNEL.sendToDimension(this.level.dimension(), new PacketAddElevatorGroup(this.writeGroup(group)));
+            MovingElevators.CHANNEL.sendToDimension(this.level.dimension(), new PacketAddElevatorGroup(this.writeGroup(group, true)));
     }
 
     private void removeGroup(ElevatorGroupPosition pos){
@@ -196,11 +196,11 @@ public class ElevatorGroupCapability {
         }
     }
 
-    public CompoundTag write(){
+    public CompoundTag write(boolean forClient){
         CompoundTag compound = new CompoundTag();
         for(Map.Entry<ElevatorGroupPosition,ElevatorGroup> entry : this.groups.entrySet()){
             CompoundTag groupTag = new CompoundTag();
-            groupTag.put("group", entry.getValue().write());
+            groupTag.put("group", entry.getValue().write(forClient));
             groupTag.put("pos", entry.getKey().write());
             compound.put(entry.getKey().x + ";" + entry.getKey().z + ";" + entry.getKey().facing.get2DDataValue(), groupTag);
         }
@@ -216,9 +216,9 @@ public class ElevatorGroupCapability {
         }
     }
 
-    private CompoundTag writeGroup(ElevatorGroup group){
+    private CompoundTag writeGroup(ElevatorGroup group, boolean forClient){
         CompoundTag tag = new CompoundTag();
-        tag.put("group", group.write());
+        tag.put("group", group.write(forClient));
         tag.put("pos", new ElevatorGroupPosition(group.x, group.z, group.facing).write());
         return tag;
     }
