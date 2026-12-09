@@ -49,6 +49,7 @@ public class ElevatorCage {
 
         IBlockState[][][] states = new IBlockState[xSize][ySize][zSize];
         NBTTagCompound[][][] entities = new NBTTagCompound[xSize][ySize][zSize];
+        NBTTagCompound[][][] clientEntities = new NBTTagCompound[xSize][ySize][zSize];
         NBTTagCompound[][][] entityItemStacks = new NBTTagCompound[xSize][ySize][zSize];
         BlockShape shape = BlockShape.empty();
 
@@ -70,6 +71,12 @@ public class ElevatorCage {
                         tag.setInteger("y", y);
                         tag.setInteger("z", z);
                         entities[x][y][z] = tag;
+                        // Clients only need the update tag for rendering
+                        NBTTagCompound clientTag = entity.getUpdateTag();
+                        clientTag.setInteger("x", x);
+                        clientTag.setInteger("y", y);
+                        clientTag.setInteger("z", z);
+                        clientEntities[x][y][z] = clientTag;
                         // Create an item to drop in case the block can't be placed back
                         ItemStack stack = new ItemStack(states[x][y][z].getBlock());
                         tag = tag.copy();
@@ -133,8 +140,8 @@ public class ElevatorCage {
 //        shape.optimize();
 
         return level.isRemote ?
-            new ClientElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toBoxes()) :
-            new ElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toBoxes());
+            new ClientElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toBoxes()) :
+            new ElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toBoxes());
     }
 
     public static boolean canCreateCage(World level, BlockPos startPos, int xSize, int ySize, int zSize, EntityPlayer requester){
@@ -176,13 +183,15 @@ public class ElevatorCage {
     public final int xSize, ySize, zSize;
     public final IBlockState[][][] blockStates;
     public final NBTTagCompound[][][] blockEntityData;
+    public final NBTTagCompound[][][] clientBlockEntityData;
     public final NBTTagCompound[][][] blockEntityStacks;
     public final BlockShape shape;
     public final List<AxisAlignedBB> collisionBoxes;
     public final AxisAlignedBB bounds;
 
-    public ElevatorCage(int xSize, int ySize, int zSize, IBlockState[][][] states, NBTTagCompound[][][] blockEntityData, NBTTagCompound[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
+    public ElevatorCage(int xSize, int ySize, int zSize, IBlockState[][][] states, NBTTagCompound[][][] blockEntityData, NBTTagCompound[][][] clientBlockEntityData, NBTTagCompound[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
         this.blockEntityData = blockEntityData;
+        this.clientBlockEntityData = clientBlockEntityData;
         this.blockEntityStacks = blockEntityStacks;
         if(states.length != xSize || states[0].length != ySize || states[0][0].length != zSize)
             throw new IllegalArgumentException("Given size and block state array do not match!");
@@ -322,7 +331,7 @@ public class ElevatorCage {
         return drops;
     }
 
-    public NBTTagCompound write(){
+    public NBTTagCompound write(boolean forClient){
         NBTTagCompound compound = new NBTTagCompound();
         compound.setInteger("xSize", this.xSize);
         compound.setInteger("ySize", this.ySize);
@@ -348,8 +357,13 @@ public class ElevatorCage {
                         tag.setInteger("x", x);
                         tag.setInteger("y", y);
                         tag.setInteger("z", z);
-                        tag.setTag("data", this.blockEntityData[x][y][z]);
-                        tag.setTag("stack", this.blockEntityStacks[x][y][z]);
+                        if(forClient)
+                            tag.setTag("data", this.clientBlockEntityData[x][y][z]);
+                        else{
+                            tag.setTag("data", this.blockEntityData[x][y][z]);
+                            tag.setTag("clientData", this.clientBlockEntityData[x][y][z]);
+                            tag.setTag("stack", this.blockEntityStacks[x][y][z]);
+                        }
                         entityData.appendTag(tag);
                     }
                 }
@@ -390,6 +404,7 @@ public class ElevatorCage {
             }
         }
         NBTTagCompound[][][] entityTags = new NBTTagCompound[xSize][ySize][zSize];
+        NBTTagCompound[][][] clientEntityTags = new NBTTagCompound[xSize][ySize][zSize];
         NBTTagCompound[][][] stackTags = new NBTTagCompound[xSize][ySize][zSize];
         if(compound.hasKey("entityData", Constants.NBT.TAG_LIST)){
             NBTTagList entityData = compound.getTagList("entityData", Constants.NBT.TAG_COMPOUND);
@@ -398,6 +413,8 @@ public class ElevatorCage {
                 int y = ((NBTTagCompound)tag).getInteger("y");
                 int z = ((NBTTagCompound)tag).getInteger("z");
                 entityTags[x][y][z] = ((NBTTagCompound)tag).getCompoundTag("data");
+                // Older versions only stored the full data
+                clientEntityTags[x][y][z] = ((NBTTagCompound)tag).hasKey("clientData", Constants.NBT.TAG_COMPOUND) ? ((NBTTagCompound)tag).getCompoundTag("clientData") : entityTags[x][y][z];
                 stackTags[x][y][z] = ((NBTTagCompound)tag).getCompoundTag("stack");
             }
         }
@@ -407,8 +424,8 @@ public class ElevatorCage {
             .map(ElevatorCage::readBox)
             .collect(Collectors.toList());
         return isClientSide ?
-            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes) :
-            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes);
+            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes) :
+            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes);
     }
 
     private static NBTTagCompound writeBox(AxisAlignedBB box){

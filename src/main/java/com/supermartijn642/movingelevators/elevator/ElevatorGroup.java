@@ -639,14 +639,14 @@ public boolean removeComparatorListener(BlockPos blockPos){
     return removed;
 }
 
-public NBTTagCompound write(){
+public NBTTagCompound write(boolean forClient){
     NBTTagCompound compound = new NBTTagCompound();
     compound.setBoolean("isMoving", this.isMoving);
     if(this.isMoving){
         compound.setInteger("targetY", this.targetY);
         compound.setDouble("lastY", this.lastY);
         compound.setDouble("currentY", this.currentY);
-        compound.setTag("cage", this.cage.write());
+        compound.setTag("cage", this.cage.write(forClient));
     }
     compound.setDouble("targetSpeed", this.targetSpeed);
     compound.setDouble("speed", this.speed);
@@ -689,8 +689,8 @@ public void read(NBTTagCompound compound){
             // TODO reduce the number of collision boxes
 //                shape.optimize();
             this.cage = this.level.isRemote ?
-                new ClientElevatorCage(size, 1, size, blockStates, new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], shape.toBoxes()) :
-                new ElevatorCage(size, 1, size, blockStates, new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], shape.toBoxes());
+                new ClientElevatorCage(size, 1, size, blockStates, new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], shape.toBoxes()) :
+                new ElevatorCage(size, 1, size, blockStates, new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], new NBTTagCompound[size][1][size], shape.toBoxes());
         }
         this.targetSpeed = compound.getDouble("speed");
         this.speed = this.targetSpeed;

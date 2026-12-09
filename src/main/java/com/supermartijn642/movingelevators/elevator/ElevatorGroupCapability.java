@@ -46,7 +46,7 @@ public class ElevatorGroupCapability {
     public static void register(){
         CapabilityManager.INSTANCE.register(ElevatorGroupCapability.class, new Capability.IStorage<ElevatorGroupCapability>() {
             public NBTTagCompound writeNBT(Capability<ElevatorGroupCapability> capability, ElevatorGroupCapability instance, EnumFacing side){
-                return instance.write();
+                return instance.write(false);
             }
 
             public void readNBT(Capability<ElevatorGroupCapability> capability, ElevatorGroupCapability instance, EnumFacing side, NBTBase nbt){
@@ -107,7 +107,7 @@ public class ElevatorGroupCapability {
         EntityPlayerMP player = (EntityPlayerMP)e.player;
         ElevatorGroupCapability groups = player.world.getCapability(CAPABILITY, null);
         if(groups != null)
-            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write()));
+            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write(true)));
     }
 
     @SubscribeEvent
@@ -115,7 +115,7 @@ public class ElevatorGroupCapability {
         EntityPlayerMP player = (EntityPlayerMP)e.player;
         ElevatorGroupCapability groups = player.world.getCapability(CAPABILITY, null);
         if(groups != null)
-            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write()));
+            MovingElevators.CHANNEL.sendToPlayer(player, new PacketUpdateElevatorGroups(groups.write(true)));
     }
 
     @SubscribeEvent
@@ -171,7 +171,7 @@ public class ElevatorGroupCapability {
 
     public void updateGroup(ElevatorGroup group){
         if(!this.level.isRemote && group != null)
-            MovingElevators.CHANNEL.sendToDimension(this.level, new PacketAddElevatorGroup(this.writeGroup(group)));
+            MovingElevators.CHANNEL.sendToDimension(this.level, new PacketAddElevatorGroup(this.writeGroup(group, true)));
     }
 
     private void removeGroup(ElevatorGroupPosition pos){
@@ -209,11 +209,11 @@ public class ElevatorGroupCapability {
         }
     }
 
-    public NBTTagCompound write(){
+    public NBTTagCompound write(boolean forClient){
         NBTTagCompound compound = new NBTTagCompound();
         for(Map.Entry<ElevatorGroupPosition,ElevatorGroup> entry : this.groups.entrySet()){
             NBTTagCompound groupTag = new NBTTagCompound();
-            groupTag.setTag("group", entry.getValue().write());
+            groupTag.setTag("group", entry.getValue().write(forClient));
             groupTag.setTag("pos", entry.getKey().write());
             compound.setTag(entry.getKey().x + ";" + entry.getKey().z + ";" + entry.getKey().facing.getHorizontalIndex(), groupTag);
         }
@@ -226,9 +226,9 @@ public class ElevatorGroupCapability {
             this.readGroup(compound.getCompoundTag(key));
     }
 
-    private NBTTagCompound writeGroup(ElevatorGroup group){
+    private NBTTagCompound writeGroup(ElevatorGroup group, boolean forClient){
         NBTTagCompound tag = new NBTTagCompound();
-        tag.setTag("group", group.write());
+        tag.setTag("group", group.write(forClient));
         tag.setTag("pos", new ElevatorGroupPosition(group.x, group.z, group.facing).write());
         return tag;
     }
