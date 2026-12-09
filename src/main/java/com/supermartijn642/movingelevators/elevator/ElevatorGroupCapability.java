@@ -135,9 +135,18 @@ public class ElevatorGroupCapability {
 
     public void add(ControllerBlockEntity controller){
         ElevatorGroupPosition pos = new ElevatorGroupPosition(controller.getBlockPos(), controller.getFacing());
-        ElevatorGroup group = this.groups.computeIfAbsent(pos, p -> new ElevatorGroup(this.level, p.x, p.z, p.facing));
+        ElevatorGroup group = this.groups.get(pos);
+        if(group == null){
+            group = new ElevatorGroup(this.level, pos.x, pos.z, pos.facing);
+            // Start from the controller's copy of the settings, e.g. when it was placed from a structure
+            if(!this.level.isClientSide && controller.getGroupSettings() != null)
+                group.readSettings(controller.getGroupSettings());
+            this.groups.put(pos, group);
+        }
         this.groupsPerChunk.put(pos.chunkPos(), group);
         group.add(controller);
+        if(!this.level.isClientSide)
+            controller.setGroupSettings(group.writeSettings());
     }
 
     public void remove(ControllerBlockEntity controller){
