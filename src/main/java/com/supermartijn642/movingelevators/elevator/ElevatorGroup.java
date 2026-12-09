@@ -637,14 +637,14 @@ public class ElevatorGroup {
         return removed;
     }
 
-    public CompoundTag write(){
+    public CompoundTag write(boolean forClient){
         CompoundTag compound = new CompoundTag();
         compound.putBoolean("isMoving", this.isMoving);
         if(this.isMoving){
             compound.putInt("targetY", this.targetY);
             compound.putDouble("lastY", this.lastY);
             compound.putDouble("currentY", this.currentY);
-            compound.put("cage", this.cage.write());
+            compound.put("cage", this.cage.write(forClient));
         }
         compound.putDouble("targetSpeed", this.targetSpeed);
         compound.putDouble("speed", this.speed);
