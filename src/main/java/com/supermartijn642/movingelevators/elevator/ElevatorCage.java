@@ -2,6 +2,7 @@ package com.supermartijn642.movingelevators.elevator;
 
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.movingelevators.MovingElevatorsConfig;
+import com.supermartijn642.movingelevators.blocks.ControllerBlockEntity;
 import com.supermartijn642.movingelevators.extensions.MovingElevatorsLevelChunk;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -79,6 +80,9 @@ public class ElevatorCage {
                             stack.set(DataComponents.BLOCK_ENTITY_DATA, customData);
                         }
                         entityItemStacks[x][y][z] = stack.save(level.registryAccess());
+                        // Clearing the block skips the controller's removal from its group
+                        if(!level.isClientSide() && entity instanceof ControllerBlockEntity && ((ControllerBlockEntity)entity).hasGroup())
+                            ((ControllerBlockEntity)entity).onRemove();
                     }
                 }
             }
