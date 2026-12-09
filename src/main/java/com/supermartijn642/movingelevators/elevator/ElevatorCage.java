@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.movingelevators.MovingElevators;
 import com.supermartijn642.movingelevators.MovingElevatorsConfig;
+import com.supermartijn642.movingelevators.blocks.ControllerBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,6 +81,9 @@ public class ElevatorCage {
                         }
                         stack.applyComponents(entity.collectComponents());
                         entityItemStacks[x][y][z] = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
+                        // Clearing the block skips the controller's removal from its group
+                        if(!level.isClientSide() && entity instanceof ControllerBlockEntity)
+                            ElevatorGroupCapability.get(level).remove((ControllerBlockEntity)entity);
                     }
                 }
             }
