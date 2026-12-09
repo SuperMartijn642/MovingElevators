@@ -62,6 +62,7 @@ public class ElevatorGroup {
     private final ArrayList<Integer> floors = new ArrayList<>();
     private final ArrayList<FloorData> floorData = new ArrayList<>();
     private boolean shouldBeSynced = false;
+    private boolean settingsChanged = false;
     private final Map<Integer,Set<BlockPos>> comparatorListeners = new Int2ObjectArrayMap<>();
 
     private int syncCounter = 0;
@@ -81,6 +82,10 @@ public class ElevatorGroup {
         if(!this.level.isClientSide && this.shouldBeSynced){
             this.shouldBeSynced = false;
             this.updateGroup();
+            if(this.settingsChanged){
+                this.settingsChanged = false;
+                this.updateControllerSettings();
+            }
         }
 
         if(this.isMoving){
@@ -315,31 +320,42 @@ public class ElevatorGroup {
     public void setTargetSpeed(double targetSpeed){
         this.targetSpeed = targetSpeed;
         this.shouldBeSynced = true;
+        this.settingsChanged = true;
     }
 
     public int getCageSideOffset(){
         return this.cageSideOffset;
     }
 
+    private int getMaxCageSideOffset(){
+        return 2 + (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (this.getCageWidth() - 1) / 2 : (int)Math.ceil((this.getCageWidth() - 1) / 2f));
+    }
+
+    private int getMinCageSideOffset(){
+        return -2 - (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (int)Math.ceil((this.getCageWidth() - 1) / 2f) : (this.getCageWidth() - 1) / 2);
+    }
+
     public boolean canIncreaseCageSideOffset(){
-        return !this.isMoving() && this.cageSideOffset < 2 + (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (this.getCageWidth() - 1) / 2 : (int)Math.ceil((this.getCageWidth() - 1) / 2f));
+        return !this.isMoving() && this.cageSideOffset < this.getMaxCageSideOffset();
     }
 
     public void increaseCageSideOffset(){
         if(this.canIncreaseCageSideOffset()){
             this.cageSideOffset++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
     public boolean canDecreaseCageSideOffset(){
-        return !this.isMoving() && this.cageSideOffset > -2 - (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (int)Math.ceil((this.getCageWidth() - 1) / 2f) : (this.getCageWidth() - 1) / 2);
+        return !this.isMoving() && this.cageSideOffset > this.getMinCageSideOffset();
     }
 
     public void decreaseCageSideOffset(){
         if(this.canDecreaseCageSideOffset()){
             this.cageSideOffset--;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -355,6 +371,7 @@ public class ElevatorGroup {
         if(this.canIncreaseCageDepthOffset()){
             this.cageDepthOffset++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -366,6 +383,7 @@ public class ElevatorGroup {
         if(this.canDecreaseCageDepthOffset()){
             this.cageDepthOffset--;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -381,6 +399,7 @@ public class ElevatorGroup {
         if(this.canIncreaseCageHeightOffset()){
             this.cageHeightOffset++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -392,6 +411,7 @@ public class ElevatorGroup {
         if(this.canDecreaseCageHeightOffset()){
             this.cageHeightOffset--;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -410,6 +430,7 @@ public class ElevatorGroup {
             else
                 this.cageSizeX++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -423,11 +444,12 @@ public class ElevatorGroup {
                 this.cageSizeZ--;
             else
                 this.cageSizeX--;
-            if(this.cageSideOffset > 2 + (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (this.getCageWidth() - 1) / 2 : (int)Math.ceil((this.getCageWidth() - 1) / 2f)))
-                this.cageSideOffset = 2 + (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (this.getCageWidth() - 1) / 2 : (int)Math.ceil((this.getCageWidth() - 1) / 2f));
-            else if(this.cageSideOffset < -2 - (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (int)Math.ceil((this.getCageWidth() - 1) / 2f) : (this.getCageWidth() - 1) / 2))
-                this.cageSideOffset = -2 - (this.facing == Direction.NORTH || this.facing == Direction.WEST ? (int)Math.ceil((this.getCageWidth() - 1) / 2f) : (this.getCageWidth() - 1) / 2);
+            if(this.cageSideOffset > this.getMaxCageSideOffset())
+                this.cageSideOffset = this.getMaxCageSideOffset();
+            else if(this.cageSideOffset < this.getMinCageSideOffset())
+                this.cageSideOffset = this.getMinCageSideOffset();
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -446,6 +468,7 @@ public class ElevatorGroup {
             else
                 this.cageSizeZ++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -460,6 +483,7 @@ public class ElevatorGroup {
             else
                 this.cageSizeZ--;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -475,6 +499,7 @@ public class ElevatorGroup {
         if(!this.isMoving && this.canIncreaseCageHeight()){
             this.cageSizeY++;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -488,6 +513,7 @@ public class ElevatorGroup {
             if(this.cageHeightOffset < -this.cageSizeY)
                 this.cageHeightOffset = -this.cageSizeY;
             this.shouldBeSynced = true;
+            this.settingsChanged = true;
         }
     }
 
@@ -697,6 +723,70 @@ public class ElevatorGroup {
         }else{
             for(int i = 0; i < this.floors.size(); i++)
                 this.floorData.add(new FloorData(null, DyeColor.GRAY));
+        }
+    }
+
+    /**
+     * Writes the cabin size, offsets, and speed relative to the group's facing, to be stored in the controllers
+     */
+    public CompoundTag writeSettings(){
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("cageWidth", this.getCageWidth());
+        tag.putInt("cageDepth", this.getCageDepth());
+        tag.putInt("cageHeight", this.cageSizeY);
+        tag.putInt("cageSideOffset", this.cageSideOffset);
+        tag.putInt("cageDepthOffset", this.cageDepthOffset);
+        tag.putInt("cageHeightOffset", this.cageHeightOffset);
+        tag.putDouble("targetSpeed", this.targetSpeed);
+        return tag;
+    }
+
+    public void readSettings(CompoundTag tag){
+        if(this.isMoving)
+            return;
+        int width = Math.max(1, Math.min(MovingElevatorsConfig.maxCabinHorizontalSize.get(), tag.contains("cageWidth", Tag.TAG_INT) ? tag.getInt("cageWidth") : this.getCageWidth()));
+        int depth = Math.max(1, Math.min(MovingElevatorsConfig.maxCabinHorizontalSize.get(), tag.contains("cageDepth", Tag.TAG_INT) ? tag.getInt("cageDepth") : this.getCageDepth()));
+        if(this.facing.getAxis() == Direction.Axis.X){
+            this.cageSizeX = depth;
+            this.cageSizeZ = width;
+        }else{
+            this.cageSizeX = width;
+            this.cageSizeZ = depth;
+        }
+        this.cageSizeY = Math.max(1, Math.min(MovingElevatorsConfig.maxCabinVerticalSize.get(), tag.contains("cageHeight", Tag.TAG_INT) ? tag.getInt("cageHeight") : this.cageSizeY));
+        this.cageSideOffset = Math.max(this.getMinCageSideOffset(), Math.min(this.getMaxCageSideOffset(), tag.contains("cageSideOffset", Tag.TAG_INT) ? tag.getInt("cageSideOffset") : this.cageSideOffset));
+        this.cageDepthOffset = Math.max(0, Math.min(2, tag.contains("cageDepthOffset", Tag.TAG_INT) ? tag.getInt("cageDepthOffset") : this.cageDepthOffset));
+        this.cageHeightOffset = Math.max(-this.cageSizeY, Math.min(3, tag.contains("cageHeightOffset", Tag.TAG_INT) ? tag.getInt("cageHeightOffset") : this.cageHeightOffset));
+        this.targetSpeed = Math.max(0.1, Math.min(1, tag.contains("targetSpeed", Tag.TAG_DOUBLE) ? tag.getDouble("targetSpeed") : this.targetSpeed));
+        this.shouldBeSynced = true;
+    }
+
+    /**
+     * Converts settings written by {@link #writeSettings()} from one facing to another, optionally mirroring them
+     */
+    public static CompoundTag transformSettings(CompoundTag tag, Direction from, Direction to, boolean mirror){
+        CompoundTag settings = tag.copy();
+        int width = tag.contains("cageWidth", Tag.TAG_INT) ? tag.getInt("cageWidth") : 3;
+        // The side offset is not symmetric for even widths, hence convert it through the cabin's lowest offset to the controller's right
+        int rightOffset = tag.getInt("cageSideOffset") - getCageSideOffsetBase(from, width);
+        if(mirror)
+            rightOffset = -rightOffset - width + 1;
+        settings.putInt("cageSideOffset", rightOffset + getCageSideOffsetBase(to, width));
+        return settings;
+    }
+
+    private static int getCageSideOffsetBase(Direction facing, int width){
+        return facing == Direction.SOUTH || facing == Direction.WEST ? width / 2 : (width - 1) / 2;
+    }
+
+    private void updateControllerSettings(){
+        CompoundTag settings = this.writeSettings();
+        for(int y : this.floors){
+            if(this.level.isLoaded(this.getPos(y))){
+                ControllerBlockEntity entity = this.getEntity(y);
+                if(entity != null)
+                    entity.setGroupSettings(settings);
+            }
         }
     }
 
