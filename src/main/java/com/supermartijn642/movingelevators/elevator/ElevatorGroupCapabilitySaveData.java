@@ -31,7 +31,7 @@ public class ElevatorGroupCapabilitySaveData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag){
-        return this.capability.write();
+        return this.capability.write(false);
     }
 
     public void load(CompoundTag tag){
