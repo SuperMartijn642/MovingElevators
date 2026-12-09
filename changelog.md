@@ -1,3 +1,19 @@
+### Moving Elevators 1.4.14
+- Fixed crash when breaking the elevator controller the cabin is moving to
+- Fixed crash when an elevator arrives at a floor blocked by another elevator's controller
+- Fixed elevators sharing a controller column losing their settings when the world is reloaded
+- Fixed crash when an elevator controller is removed right after being placed
+- Fixed elevator cabins and the controller preview jittering far from the world origin
+- Fixed elevators sometimes keeping floors whose controller no longer exists
+- Fixed remote elevator panels loading the chunk of their elevator
+- Fixed moving elevator cabins turning into other blocks after adding or removing mods
+- Fixed elevator not moving to floors with water, grass or light blocks in the way
+- Fixed modified clients being able to change elevators from anywhere
+- Fixed controllers carried by another elevator leaving behind a floor that doesn't work
+- Fixed wrong lighting and connected textures on moving elevators below y=0
+- Elevators placed from structures and schematics now keep their cabin size, offsets and speed
+- Fixed moving elevators sending the contents of chests in the cabin to all players
+
 ### Moving Elevators 1.4.13
 - Fixed errors in the log caused by leftover texture files
 
