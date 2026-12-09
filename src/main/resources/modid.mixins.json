@@ -5,7 +5,8 @@
   "compatibilityLevel": "${mixin_compatibility_level}",
   "refmap": "${mod_id}.mixins.refmap.json",
   "mixins": [
-    "LevelChunkMixin"
+    "LevelChunkMixin",
+    "StructureTemplateMixin"
   ],
   "client": [
     "LevelRendererMixin"
