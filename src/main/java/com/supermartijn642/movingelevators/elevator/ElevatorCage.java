@@ -43,6 +43,7 @@ public class ElevatorCage {
 
         BlockState[][][] states = new BlockState[xSize][ySize][zSize];
         CompoundNBT[][][] entities = new CompoundNBT[xSize][ySize][zSize];
+        CompoundNBT[][][] clientEntities = new CompoundNBT[xSize][ySize][zSize];
         CompoundNBT[][][] entityItemStacks = new CompoundNBT[xSize][ySize][zSize];
         VoxelShape shape = VoxelShapes.empty();
 
@@ -63,6 +64,13 @@ public class ElevatorCage {
                         tag.putInt("y", y);
                         tag.putInt("z", z);
                         entities[x][y][z] = tag;
+                        // Clients only need the update tag for rendering
+                        CompoundNBT clientTag = entity.getUpdateTag();
+                        clientTag.putString("id", entity.getType().getRegistryName().toString());
+                        clientTag.putInt("x", x);
+                        clientTag.putInt("y", y);
+                        clientTag.putInt("z", z);
+                        clientEntities[x][y][z] = clientTag;
                         // Create an item to drop in case the block can't be placed back
                         ItemStack stack = new ItemStack(states[x][y][z].getBlock());
                         tag = tag.copy();
@@ -128,8 +136,8 @@ public class ElevatorCage {
         shape.optimize();
 
         return level.isClientSide ?
-            new ClientElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toAabbs()) :
-            new ElevatorCage(xSize, ySize, zSize, states, entities, entityItemStacks, shape.toAabbs());
+            new ClientElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toAabbs()) :
+            new ElevatorCage(xSize, ySize, zSize, states, entities, clientEntities, entityItemStacks, shape.toAabbs());
     }
 
     public static boolean canCreateCage(World level, BlockPos startPos, int xSize, int ySize, int zSize, PlayerEntity requester){
@@ -171,13 +179,15 @@ public class ElevatorCage {
     public final int xSize, ySize, zSize;
     public final BlockState[][][] blockStates;
     public final CompoundNBT[][][] blockEntityData;
+    public final CompoundNBT[][][] clientBlockEntityData;
     public final CompoundNBT[][][] blockEntityStacks;
     public final VoxelShape shape;
     public final List<AxisAlignedBB> collisionBoxes;
     public final AxisAlignedBB bounds;
 
-    public ElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundNBT[][][] blockEntityData, CompoundNBT[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
+    public ElevatorCage(int xSize, int ySize, int zSize, BlockState[][][] states, CompoundNBT[][][] blockEntityData, CompoundNBT[][][] clientBlockEntityData, CompoundNBT[][][] blockEntityStacks, List<AxisAlignedBB> collisionBoxes){
         this.blockEntityData = blockEntityData;
+        this.clientBlockEntityData = clientBlockEntityData;
         this.blockEntityStacks = blockEntityStacks;
         if(states.length != xSize || states[0].length != ySize || states[0][0].length != zSize)
             throw new IllegalArgumentException("Given size and block state array do not match!");
@@ -317,7 +327,7 @@ public class ElevatorCage {
         return drops;
     }
 
-    public CompoundNBT write(){
+    public CompoundNBT write(boolean forClient){
         CompoundNBT compound = new CompoundNBT();
         compound.putInt("xSize", this.xSize);
         compound.putInt("ySize", this.ySize);
@@ -343,8 +353,13 @@ public class ElevatorCage {
                         tag.putInt("x", x);
                         tag.putInt("y", y);
                         tag.putInt("z", z);
-                        tag.put("data", this.blockEntityData[x][y][z]);
-                        tag.put("stack", this.blockEntityStacks[x][y][z]);
+                        if(forClient)
+                            tag.put("data", this.clientBlockEntityData[x][y][z]);
+                        else{
+                            tag.put("data", this.blockEntityData[x][y][z]);
+                            tag.put("clientData", this.clientBlockEntityData[x][y][z]);
+                            tag.put("stack", this.blockEntityStacks[x][y][z]);
+                        }
                         entityData.add(tag);
                     }
                 }
@@ -385,6 +400,7 @@ public class ElevatorCage {
             }
         }
         CompoundNBT[][][] entityTags = new CompoundNBT[xSize][ySize][zSize];
+        CompoundNBT[][][] clientEntityTags = new CompoundNBT[xSize][ySize][zSize];
         CompoundNBT[][][] stackTags = new CompoundNBT[xSize][ySize][zSize];
         if(compound.contains("entityData", Constants.NBT.TAG_LIST)){
             ListNBT entityData = compound.getList("entityData", Constants.NBT.TAG_COMPOUND);
@@ -393,6 +409,8 @@ public class ElevatorCage {
                 int y = ((CompoundNBT)tag).getInt("y");
                 int z = ((CompoundNBT)tag).getInt("z");
                 entityTags[x][y][z] = ((CompoundNBT)tag).getCompound("data");
+                // Older versions only stored the full data
+                clientEntityTags[x][y][z] = ((CompoundNBT)tag).contains("clientData", Constants.NBT.TAG_COMPOUND) ? ((CompoundNBT)tag).getCompound("clientData") : entityTags[x][y][z];
                 stackTags[x][y][z] = ((CompoundNBT)tag).getCompound("stack");
             }
         }
@@ -402,8 +420,8 @@ public class ElevatorCage {
             .map(ElevatorCage::readBox)
             .collect(Collectors.toList());
         return isClientSide ?
-            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes) :
-            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, stackTags, collisionBoxes);
+            new ClientElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes) :
+            new ElevatorCage(xSize, ySize, zSize, blockStates, entityTags, clientEntityTags, stackTags, collisionBoxes);
     }
 
     private static CompoundNBT writeBox(AxisAlignedBB box){
