@@ -150,8 +150,7 @@ public class ElevatorGroupRenderer {
         for(int floor = 0; floor < group.getFloorCount(); floor++){
             BlockPos anchorPos = group.getCageAnchorBlockPos(group.getFloorYLevel(floor));
             AxisAlignedBB cageArea = new AxisAlignedBB(anchorPos, anchorPos.offset(group.getCageSizeX(), group.getCageSizeY(), group.getCageSizeZ()));
-            cageArea.inflate(0.01);
-            RenderUtils.renderBox(poseStack, cageArea, 1, 1, 1, true);
+            RenderUtils.renderBox(poseStack, cageArea.inflate(0.01), 1, 1, 1, true);
         }
         if(group.isMoving()){
             ElevatorCage cage = group.getCage();
