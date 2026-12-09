@@ -81,7 +81,7 @@ public class ElevatorGroupRenderer {
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
         Vec3 startPos = group.getCageAnchorPos(renderY);
-        BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
+        BlockPos anchorPos = BlockPos.containing(startPos);
         cage.loadRenderInfo(anchorPos, group);
         Level level = ClientElevatorCage.getFakeLevel();
         Vec3 camera = RenderUtils.getCameraPosition();
@@ -116,7 +116,7 @@ public class ElevatorGroupRenderer {
         double lastY = group.getLastY(), currentY = group.getCurrentY();
         double renderY = lastY + (currentY - lastY) * partialTicks;
         Vec3 startPos = group.getCageAnchorPos(renderY);
-        BlockPos anchorPos = new BlockPos((int)startPos.x, (int)startPos.y, (int)startPos.z);
+        BlockPos anchorPos = BlockPos.containing(startPos);
         cage.loadRenderInfo(anchorPos, group);
         Vec3 camera = RenderUtils.getCameraPosition();
 
