@@ -14,6 +14,8 @@
 - Elevators placed from structures and schematics now keep their cabin size, offsets and speed
 - Fixed moving elevators sending the contents of chests in the cabin to all players
 
+## Update to Minecraft 26.4
+
 ## Update to Minecraft 26.3
 
 ### Moving Elevators 1.4.13

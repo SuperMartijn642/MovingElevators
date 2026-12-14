@@ -9,7 +9,6 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +20,6 @@ import java.util.List;
 public class CamoBakedModel implements BlockStateModel {
 
     public static final ModelProperty<BlockState> CAMO_PROPERTY = new ModelProperty<>();
-    public static final ModelProperty<ModelData> SUB_MODEL_DATA = new ModelProperty<>();
 
     private final BlockStateModel originalModel;
 
@@ -30,43 +28,27 @@ public class CamoBakedModel implements BlockStateModel {
     }
 
     @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> parts, ModelData modelData){
-        BlockState camoState = modelData.get(CAMO_PROPERTY);
+    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, RandomSource random, List<BlockStateModelPart> parts){
+        BlockState camoState = level.getModelData(pos).get(CAMO_PROPERTY);
 
         if(camoState == null){
-            this.originalModel.collectParts(random, parts, modelData);
+            this.originalModel.collectParts(level, pos, state, random, parts);
             return;
         }
 
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(camoState);
-        model.collectParts(random, parts, modelData);
+        model.collectParts(level, pos, camoState, random, parts);
     }
 
     @Override
-    public Material.Baked particleMaterial(@NotNull ModelData modelData){
-        BlockState camoState = modelData.get(CAMO_PROPERTY);
+    public Material.Baked particleMaterial(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state){
+        BlockState camoState = level.getModelData(pos).get(CAMO_PROPERTY);
 
         if(camoState == null)
-            return this.originalModel.particleMaterial(modelData);
+            return this.originalModel.particleMaterial(level, pos, state);
 
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(camoState);
-        return model.particleMaterial(modelData);
-    }
-
-    @Override
-    public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData entityData){
-        BlockState camoState = entityData.get(CAMO_PROPERTY);
-
-        if(camoState == null){
-            return entityData.derive()
-                .with(SUB_MODEL_DATA, this.originalModel.getModelData(level, pos, state, entityData))
-                .build();
-        }
-
-        BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(camoState);
-        return entityData.derive()
-            .with(SUB_MODEL_DATA, model.getModelData(level, pos, camoState, entityData))
-            .build();
+        return model.particleMaterial(level, pos, camoState);
     }
 
     @Override
