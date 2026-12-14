@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ### Moving Elevators 1.4.14
 - Fixed crash when breaking the elevator controller the cabin is moving to
 - Fixed crash when an elevator arrives at a floor blocked by another elevator's controller
@@ -13,8 +15,6 @@
 - Fixed wrong lighting and connected textures on moving elevators below y=0
 - Elevators placed from structures and schematics now keep their cabin size, offsets and speed
 - Fixed moving elevators sending the contents of chests in the cabin to all players
-
-## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
 
